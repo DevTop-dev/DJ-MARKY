@@ -54,3 +54,12 @@ Without `ADMIN_PASSWORD` a random password is printed once on first start. Set `
 ## Other hosts
 
 `server.js` runs the same code on any Node host with a persistent disk (set `DATA_DIR`), or use the included `Dockerfile`.
+
+
+## Pages
+- `/` home, `/book` private-event booking, `/clubs` club and festival inquiries, `/admin` dashboard (also linked as "Admin login" in the footer).
+
+## Media uploads
+- Photos (auto-shrunk) and short audio previews up to 900 KB are stored in Firestore.
+- Videos (MP4, WebM, MOV) up to 30 MB are uploaded in 720 KB pieces and served with HTTP range requests. Keep clips short and compressed; Firestore's free tier has daily read limits.
+- The About section (title, biography, photo) is edited in Dashboard, Website.

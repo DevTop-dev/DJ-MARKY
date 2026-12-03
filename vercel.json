@@ -16,6 +16,14 @@
       "destination": "/api/index?__p=__home"
     },
     {
+      "source": "/book",
+      "destination": "/api/index?__p=__book"
+    },
+    {
+      "source": "/clubs",
+      "destination": "/api/index?__p=__clubs"
+    },
+    {
       "source": "/robots.txt",
       "destination": "/api/index?__p=__robots"
     },

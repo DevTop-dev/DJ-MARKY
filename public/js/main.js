@@ -14,6 +14,7 @@ let SITE = null;
 
 /* ───────── loader ───────── */
 function runLoader(done) {
+  if (!$('#loader')) { document.body.classList.add('ready'); done && done(); return; }
   const num = $('#loaderNum'); let n = 0; const t0 = performance.now(); const total = reduced ? 200 : 1500;
   (function tick(t) {
     const p = Math.min(1, (t - t0) / total); n = Math.round(p * p * (3 - 2 * p) * 100); num.textContent = n;
@@ -28,11 +29,10 @@ function runLoader(done) {
 
 /* ───────── nav ───────── */
 function initNav() {
-  const nav = $('#nav'), burger = $('#burger'), menu = $('#menu'), sticky = $('#stickyBook');
+  const nav = $('#nav'), burger = $('#burger'), menu = $('#menu'), sticky = $('#stickyBook'), hasHero = !!$('#hero');
   const onScroll = () => {
-    nav.classList.toggle('solid', scrollY > 40);
-    const inForms = ['booking', 'clubs'].some(id => { const r = $('#' + id).getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > innerHeight * .2; });
-    sticky.classList.toggle('show', scrollY > innerHeight * .6 && !inForms);
+    nav.classList.toggle('solid', !hasHero || scrollY > 40);
+    if (sticky) { const cta = $('#book-cta'); const r = cta && cta.getBoundingClientRect(); const inCta = r && r.top < innerHeight * .7 && r.bottom > innerHeight * .2; sticky.classList.toggle('show', scrollY > innerHeight * .6 && !inCta); }
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const setMenu = open => {
@@ -46,7 +46,7 @@ function initNav() {
 
 /* ───────── hero light rig (canvas) ───────── */
 function initRig() {
-  const c = $('#rig'), ctx = c.getContext('2d'); let w, h, dpr, mx = 0, my = 0, raf, visible = true;
+  const c = $('#rig'); if (!c) return; const ctx = c.getContext('2d'); let w, h, dpr, mx = 0, my = 0, raf, visible = true;
   const beams = Array.from({ length: 7 }, (_, i) => ({ x: (i + .5) / 7, sp: .25 + (i % 3) * .11, ph: i * 1.7, wd: .05 + (i % 4) * .012, a: .16 + (i % 3) * .05 }));
   const dust = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + .3, s: Math.random() * .0004 + .00008 }));
   const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); w = c.clientWidth; h = c.clientHeight; c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
@@ -78,7 +78,7 @@ function initRig() {
 
 /* ───────── fit the giant headline to its container with whichever font is active ───────── */
 function fitHero() {
-  const title = $('.hero-title'), line = $('.line-marky', title), dj = $('.line-dj', title); if (!line) return;
+  const title = $('.hero-title'); if (!title) return; const line = $('.line-marky', title), dj = $('.line-dj', title); if (!line) return;
   const avail = $('.hero-content').clientWidth;
   line.style.fontSize = '100px'; const bs = $$('b', line); const natural = bs[bs.length - 1].getBoundingClientRect().right - bs[0].getBoundingClientRect().left;
   if (!natural) return;
@@ -91,7 +91,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHero);
 
 /* ───────── 3D deck tilt ───────── */
 function initDeck() {
-  const deck = $('#deck'), plate = $('.deck-plate'); if (reduced || !matchMedia('(hover:hover)').matches) return;
+  const deck = $('#deck'), plate = $('.deck-plate'); if (!deck || reduced || !matchMedia('(hover:hover)').matches) return;
   deck.addEventListener('pointermove', e => { const r = deck.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; plate.style.setProperty('--ry', (x * 22) + 'deg'); plate.style.setProperty('--rx', (14 - y * 22) + 'deg'); });
   deck.addEventListener('pointerleave', () => { plate.style.removeProperty('--ry'); plate.style.removeProperty('--rx'); });
 }
@@ -107,28 +107,29 @@ const SOCIAL_LABELS = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouT
 const safeUrl = u => /^https?:\/\//i.test(u) ? u : '';
 
 function renderContent(s) {
+  const Q = sel => $(sel) || document.createElement('div'); // pages only contain some of the sections
   document.title = document.title || s.brand;
-  $('#heroKicker').textContent = s.heroTagline; $('#heroIntro').textContent = s.intro;
-  const hv = $('#heroVideo'), hi = $('#heroImage');
+  Q('#heroKicker').textContent = s.heroTagline; Q('#heroIntro').textContent = s.intro; if (s.aboutTitle) Q('#aboutTitle').textContent = s.aboutTitle;
+  const hv = Q('#heroVideo'), hi = Q('#heroImage');
   if (s.heroMedia) {
-    if (/\.(mp4|webm|mov)(\?|$)/i.test(s.heroMedia)) { hv.src = s.heroMedia; hv.hidden = false; hv.play().catch(() => { }); } else { hi.src = s.heroMedia; hi.hidden = false; }
+    if (s.heroMediaType === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(s.heroMedia)) { hv.src = s.heroMedia; hv.hidden = false; hv.play().catch(() => { }); } else { hi.src = s.heroMedia; hi.hidden = false; }
   }
-  if (s.aboutPhoto) { const p = $('#aboutPhoto'); p.src = s.aboutPhoto; p.hidden = false; $('.vinyl').style.opacity = .0; $('.vinyl').style.animation = 'none'; }
-  const bio = $('#bio'); bio.replaceChildren(...s.bio.split(/\n{2,}/).map(t => el('p', { text: t.trim() })).filter(p => p.textContent));
-  const facts = $('#facts'); facts.replaceChildren();
+  if (s.aboutPhoto) { const p = Q('#aboutPhoto'); p.src = s.aboutPhoto; p.hidden = false; Q('.vinyl').style.opacity = .0; Q('.vinyl').style.animation = 'none'; }
+  const bio = Q('#bio'); bio.replaceChildren(...s.bio.split(/\n{2,}/).map(t => el('p', { text: t.trim() })).filter(p => p.textContent));
+  const facts = Q('#facts'); facts.replaceChildren();
   [['Based in', s.based], ['Experience', s.experience]].forEach(([k, v]) => v && facts.append(el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
   facts.hidden = !facts.children.length;
-  const g = $('#genres'); g.replaceChildren(...s.genres.split(',').map(x => x.trim()).filter(Boolean).map(x => el('span', { class: 'chip', text: x }))); g.hidden = !g.children.length;
-  const soc = $('#socials'); soc.replaceChildren();
+  const g = Q('#genres'); g.replaceChildren(...s.genres.split(',').map(x => x.trim()).filter(Boolean).map(x => el('span', { class: 'chip', text: x }))); g.hidden = !g.children.length;
+  const soc = Q('#socials'); soc.replaceChildren();
   Object.keys(SOCIAL_LABELS).forEach(k => {
     if (!safeUrl(s[k])) return; const a = el('a', { class: 'social', href: s[k], target: '_blank', rel: 'noopener' });
     if (k === 'instagram') { a.innerHTML = IG_ICON; a.append('Follow DJ MARKY'); } else a.textContent = SOCIAL_LABELS[k]; soc.append(a);
   });
   $$('[data-social]').forEach(a => { const u = safeUrl(s[a.dataset.social]); if (u) a.href = u; else a.hidden = true; });
-  $('#clubIntro').textContent = s.clubIntro;
-  $('#copy').textContent = `© ${new Date().getFullYear()} ${s.brand}`;
+  Q('#clubIntro').textContent = s.clubIntro;
+  Q('#copy').textContent = `© ${new Date().getFullYear()} ${s.brand}`;
   // contact
-  const cg = $('#contactGrid'); cg.replaceChildren();
+  const cg = Q('#contactGrid'); cg.replaceChildren();
   const card = (cls, tag, attrs, label, value) => cg.append(el(tag, { class: 'c-card ' + cls, ...attrs }, el('small', { text: label }), el('strong', { text: value })));
   card('', 'a', { href: '#booking' }, 'Booking inquiries', 'Request a date');
   if (s.email) card('', 'a', { href: 'mailto:' + s.email }, 'Email', s.email);
@@ -168,7 +169,7 @@ function renderGallery() {
   const list = $('#plList'); list.replaceChildren(...audio.map(m => { const b = el('button', { class: 'pl-item' + (m.id === currentTrack ? ' on' : ''), type: 'button', text: m.title || 'Track' }); b.onclick = () => playTrack(m); return b; }));
   $$('.tab').forEach(b => b.classList.toggle('is-on', b.dataset.f === filter));
 }
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { filter = b.dataset.f; renderGallery(); } });
+$('#tabs')?.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { filter = b.dataset.f; renderGallery(); } });
 
 /* audio player */
 let currentTrack = null; const audio = $('#audio'), pl = $('#player'), seek = $('#plSeek');
@@ -178,12 +179,12 @@ function playTrack(m) {
   currentTrack = m.id; audio.src = m.src; $('#plTitle').textContent = m.title || 'Music preview'; audio.play().catch(() => { }); $('#player').hidden = false;
   $$('.pl-item').forEach(b => b.classList.toggle('on', b.textContent === (m.title || 'Track')));
 }
-$('#plBtn').addEventListener('click', () => { if (!audio.src) { const a = SITE.media.find(m => m.kind === 'audio'); a && playTrack(a); } else audio.paused ? audio.play() : audio.pause(); });
-audio.addEventListener('play', () => pl.classList.add('playing')); audio.addEventListener('pause', () => pl.classList.remove('playing'));
-audio.addEventListener('loadedmetadata', () => $('#plDur').textContent = fmt(audio.duration));
-audio.addEventListener('timeupdate', () => { $('#plCur').textContent = fmt(audio.currentTime); const p = audio.duration ? audio.currentTime / audio.duration * 1000 : 0; seek.value = p; seek.style.setProperty('--p', p / 10 + '%'); });
-audio.addEventListener('ended', () => { const list = SITE.media.filter(m => m.kind === 'audio'); const i = list.findIndex(m => m.id === currentTrack); if (list[i + 1]) { currentTrack = null; playTrack(list[i + 1]); } });
-seek.addEventListener('input', () => { if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration; });
+$('#plBtn')?.addEventListener('click', () => { if (!audio.src) { const a = SITE.media.find(m => m.kind === 'audio'); a && playTrack(a); } else audio.paused ? audio.play() : audio.pause(); });
+audio?.addEventListener('play', () => pl.classList.add('playing')); audio?.addEventListener('pause', () => pl.classList.remove('playing'));
+audio?.addEventListener('loadedmetadata', () => $('#plDur').textContent = fmt(audio.duration));
+audio?.addEventListener('timeupdate', () => { $('#plCur').textContent = fmt(audio.currentTime); const p = audio.duration ? audio.currentTime / audio.duration * 1000 : 0; seek.value = p; seek.style.setProperty('--p', p / 10 + '%'); });
+audio?.addEventListener('ended', () => { const list = SITE.media.filter(m => m.kind === 'audio'); const i = list.findIndex(m => m.id === currentTrack); if (list[i + 1]) { currentTrack = null; playTrack(list[i + 1]); } });
+seek?.addEventListener('input', () => { if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration; });
 
 /* lightbox */
 let igLoaded = false;
@@ -198,8 +199,8 @@ function openLightbox(m) {
   }
   $('#lightbox').hidden = false; document.body.classList.add('lb-open'); $('#lbClose').focus();
 }
-function closeLightbox() { const lb = $('#lightbox'); if (lb.hidden) return; lb.hidden = true; $('#lbBody').replaceChildren(); document.body.classList.remove('lb-open'); }
-$('#lbClose').addEventListener('click', closeLightbox); $('#lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox' || e.target.id === 'lbBody') closeLightbox(); });
+function closeLightbox() { const lb = $('#lightbox'); if (!lb || lb.hidden) return; lb.hidden = true; $('#lbBody').replaceChildren(); document.body.classList.remove('lb-open'); }
+$('#lbClose')?.addEventListener('click', closeLightbox); $('#lightbox')?.addEventListener('click', e => { if (e.target.id === 'lightbox' || e.target.id === 'lbBody') closeLightbox(); });
 
 /* ───────── date picker ───────── */
 const cal = $('#cal'); let calBtn = null, calMonth, unavailable = new Set(), availLoaded = 0;
@@ -223,17 +224,17 @@ function pickDate(v) {
   const hidden = calBtn.nextElementSibling; hidden.value = v; calBtn.textContent = new Date(v + 'T12:00:00').toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }); calBtn.classList.add('has');
   clearErr(calBtn.closest('form'), 'event_date'); closeCal(); calBtn.focus();
 }
-function closeCal() { cal.hidden = true; }
+function closeCal() { if (cal) cal.hidden = true; }
 async function openCal(btn) {
   calBtn = btn; await loadAvailability(); const cur = btn.nextElementSibling.value ? new Date(btn.nextElementSibling.value + 'T12:00:00') : new Date(); calMonth = [cur.getFullYear(), cur.getMonth()];
   cal.hidden = false; drawCal(); const r = btn.getBoundingClientRect(); const left = Math.min(r.left + scrollX, scrollX + innerWidth - cal.offsetWidth - 16);
   cal.style.left = Math.max(scrollX + 16, left) + 'px'; cal.style.top = (r.bottom + scrollY + 8) + 'px';
 }
-$('#calPrev').onclick = () => { const [y, m] = calMonth; calMonth = m === 0 ? [y - 1, 11] : [y, m - 1]; drawCal(); };
-$('#calNext').onclick = () => { const [y, m] = calMonth; calMonth = m === 11 ? [y + 1, 0] : [y, m + 1]; drawCal(); };
-document.addEventListener('click', e => { if (cal.hidden) return; if (!cal.contains(e.target) && !e.target.closest('.datebtn')) closeCal(); });
+if (cal) $('#calPrev').onclick = () => { const [y, m] = calMonth; calMonth = m === 0 ? [y - 1, 11] : [y, m - 1]; drawCal(); };
+if (cal) $('#calNext').onclick = () => { const [y, m] = calMonth; calMonth = m === 11 ? [y + 1, 0] : [y, m + 1]; drawCal(); };
+document.addEventListener('click', e => { if (!cal || cal.hidden) return; if (!cal.contains(e.target) && !e.target.closest('.datebtn')) closeCal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCal(); });
-document.body.append(cal);
+if (cal) document.body.append(cal);
 $$('.datebtn').forEach(b => b.addEventListener('click', () => cal.hidden || calBtn !== b ? openCal(b) : closeCal()));
 
 /* ───────── forms ───────── */
@@ -245,8 +246,8 @@ function showErrors(form, fields) {
 }
 function initForms() {
   const et = $('#eventTypes');
-  SITE.eventTypes.forEach((t, i) => et.append(el('label', { class: 'type' }, el('input', { type: 'radio', name: 'event_type', value: t, required: false }), el('span', { text: t }))));
-  const ct = $('#clubType'); ct.append(el('option', { value: '', text: 'Choose a booking type' }), ...SITE.clubTypes.map(t => el('option', { value: t, text: t })));
+  if (et) SITE.eventTypes.forEach((t, i) => et.append(el('label', { class: 'type' }, el('input', { type: 'radio', name: 'event_type', value: t, required: false }), el('span', { text: t }))));
+  const ct = $('#clubType'); if (ct) ct.append(el('option', { value: '', text: 'Choose a booking type' }), ...SITE.clubTypes.map(t => el('option', { value: t, text: t })));
   $$('form.form').forEach(form => {
     form.addEventListener('input', e => { if (e.target.name) clearErr(form, e.target.name); $('.form-error', form).hidden = true; });
     form.addEventListener('submit', async e => {
@@ -278,7 +279,7 @@ async function boot() {
   runLoader();
   SITE = await load;
   if (!SITE) { SITE = { settings: { brand: 'DJ MARKY', heroTagline: '', intro: '', bio: '', genres: '', experience: '', based: '', instagram: 'https://www.instagram.com/_vvs.mark_/', clubIntro: '' }, media: [], eventTypes: ['Other event'], clubTypes: ['Event organizer'] }; }
-  renderContent(SITE.settings); renderGallery(); initForms(); initDeck();
+  renderContent(SITE.settings); if ($('#grid')) renderGallery(); initForms(); initDeck();
   $$('.about-copy > *, .perf-head, .booking-intro > *, .clubs-copy > *, .contact-title, .c-card').forEach(e => e.classList.add('reveal'));
   initReveal();
 }

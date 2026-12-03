@@ -102,7 +102,7 @@ async function suite(label, store) {
   r = await j('GET', '/api/site'); const media = (await r.json()).media; ok(media.length === 1 && media[0].src.startsWith('/api/blob/'), 'photo listed on site');
   r = await fetch(S + media[0].src); const got = Buffer.from(await r.arrayBuffer()); ok(r.status === 200 && got.equals(png) && r.headers.get('content-type') === 'image/png', 'photo served intact');
   r = await fetch(S + media[0].src, { headers: { Range: 'bytes=0-9' } }); ok(r.status === 206 && (await r.arrayBuffer()).byteLength === 10, 'range request');
-  r = await up('clip.mp4', Buffer.alloc(100)); ok(r.status === 400 && /link/.test((await r.json()).error), 'video upload refused with guidance');
+  r = await up('clip.mp4', Buffer.alloc(100)); ok(r.status === 400 && /pieces/.test((await r.json()).error), 'video upload refused with guidance');
   r = await up('big.png', Buffer.alloc(950 * 1024)); ok(r.status === 413, 'oversize refused');
   r = await up('x.exe', Buffer.alloc(10)); ok(r.status === 400, 'bad type refused');
   r = await up('hero.png', png, '?purpose=asset'); const asset = await r.json(); ok(r.status === 201 && /^\/api\/blob\/[a-f0-9]+$/.test(asset.url), 'asset upload');
@@ -124,6 +124,39 @@ async function suite(label, store) {
   r = await fetch(S + '/api/index?__p=__home'); const html = await r.text(); ok(r.status === 200 && html.includes('<title>DJ MARKY') && html.includes('application/ld+json') && html.includes(asset.url.slice(0, 10)), 'home page with SEO injected');
   r = await fetch(S + '/api/index?__p=__robots'); ok(/Disallow: \/admin/.test(await r.text()), 'robots via rewrite');
   r = await fetch(S + '/api/index?__p=blob/' + asset.url.split('/').pop()); ok(r.status === 200, 'blob via rewrite');
+
+  // separate pages
+  for (const [p, needle, absent] of [['__home', 'id="hero"', 'id="eventForm"'], ['__book', 'id="eventForm"', 'id="hero"'], ['__clubs', 'id="clubForm"', 'id="eventForm"']]) {
+    r = await fetch(S + '/api/index?__p=' + p); const h = await r.text();
+    ok(r.status === 200 && h.includes(needle) && !h.includes(absent) && h.includes('id="nav"') && h.includes('href="/admin"') && !h.includes('<!--NAV-->') && !h.includes('<!--FOOT-->'), 'page ' + p);
+  }
+  r = await fetch(S + '/book'); ok(r.status === 200 && (await r.text()).includes('<title>Book DJ MARKY'), '/book path');
+  r = await fetch(S + '/clubs'); ok(r.status === 200, '/clubs path');
+  r = await fetch(S + '/sitemap.xml'); const sm = await r.text(); ok(sm.includes('/book') && sm.includes('/clubs'), 'sitemap lists pages');
+  r = await fetch(S + '/api/index?__p=__home'); ok((await r.text()).includes('href="/book"'), 'home links to /book');
+
+  // chunked video upload
+  const CH = 720 * 1024; const vid = crypto.randomBytes(2 * CH + 12345); const uid = crypto.randomBytes(12).toString('hex');
+  for (let i = 0; i < 3; i++) { r = await fetch(S + `/api/admin/upload-chunk?u=${uid}&n=${i}`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/octet-stream' }, body: vid.subarray(i * CH, (i + 1) * CH) }); ok(r.status === 200, 'video part ' + i); }
+  r = await j('POST', '/api/admin/upload-finish', { u: uid, chunks: 3, size: vid.length, name: 'Set One.mp4', title: 'Live set' }, H); const vj = await r.json(); ok(r.status === 201 && vj.id, 'video finished', JSON.stringify(vj));
+  r = await j('POST', '/api/admin/upload-finish', { u: uid, chunks: 3, size: vid.length, name: 'Set One.mp4' }, H); ok(r.status === 409, 'cannot finish twice');
+  r = await j('POST', '/api/admin/upload-finish', { u: crypto.randomBytes(12).toString('hex'), chunks: 3, size: vid.length, name: 'x.mp4' }, H); ok(r.status === 400, 'missing pieces refused');
+  r = await j('POST', '/api/admin/upload-finish', { u: crypto.randomBytes(12).toString('hex'), chunks: 44, size: 31 * 1024 * 1024, name: 'x.mp4' }, H); ok(r.status === 413, 'oversize video refused');
+  r = await j('POST', '/api/admin/upload-finish', { u: crypto.randomBytes(12).toString('hex'), chunks: 1, size: 10, name: 'x.exe' }, H); ok(r.status === 400, 'non-video refused');
+  r = await fetch(S + `/api/admin/upload-chunk?u=nothex&n=0`, { method: 'POST', headers: H, body: Buffer.alloc(5) }); ok(r.status === 400, 'bad upload id refused');
+  r = await j('GET', '/api/site'); const vm = (await r.json()).media.find(x => x.kind === 'video' && x.src === '/api/blob/' + uid); ok(!!vm && vm.title === 'Live set', 'video listed on site');
+  const rng = async h => { const x = await fetch(S + '/api/blob/' + uid, { headers: h }); return { st: x.status, buf: Buffer.from(await x.arrayBuffer()), cr: x.headers.get('content-range'), ct: x.headers.get('content-type') }; };
+  let g = await rng({ Range: 'bytes=0-99' }); ok(g.st === 206 && g.buf.equals(vid.subarray(0, 100)) && g.cr === `bytes 0-99/${vid.length}` && g.ct === 'video/mp4', 'video range start');
+  g = await rng({ Range: `bytes=${CH - 50}-${CH + 49}` }); ok(g.st === 206 && g.buf.equals(vid.subarray(CH - 50, CH + 50)), 'video range across a piece boundary');
+  g = await rng({ Range: 'bytes=-100' }); ok(g.st === 206 && g.buf.equals(vid.subarray(vid.length - 100)), 'video suffix range (moov at end)');
+  g = await rng({ Range: `bytes=${CH + 10}-` }); ok(g.st === 206 && g.buf.equals(vid.subarray(CH + 10)), 'video open-ended range');
+  g = await rng({}); ok(g.st === 200 && g.buf.equals(vid), 'small video without Range served whole');
+  g = await rng({ Range: `bytes=${vid.length + 5}-` }); ok(g.st === 416, 'range past the end refused');
+  const asset2 = crypto.randomBytes(12).toString('hex'); await fetch(S + `/api/admin/upload-chunk?u=${asset2}&n=0`, { method: 'POST', headers: H, body: Buffer.alloc(4000, 7) });
+  r = await j('POST', '/api/admin/upload-finish', { u: asset2, chunks: 1, size: 4000, name: 'hero.webm', purpose: 'asset' }, H); const av = await r.json(); ok(r.status === 201 && av.url === '/api/blob/' + asset2, 'hero video asset');
+  r = await j('PUT', '/api/admin/settings', { heroMedia: av.url, aboutTitle: 'Custom about title' }, H); r = await j('GET', '/api/site'); const s3 = (await r.json()).settings; ok(s3.heroMediaType === 'video' && s3.aboutTitle === 'Custom about title', 'hero type detected and about title editable', JSON.stringify([s3.heroMediaType, s3.aboutTitle]));
+  r = await j('PUT', '/api/admin/settings', { heroMedia: asset.url }, H); r = await j('GET', '/api/site'); ok((await r.json()).settings.heroMediaType === 'image', 'hero image type detected');
+  r = await j('DELETE', '/api/admin/media/' + vj.id, null, H); r = await fetch(S + '/api/blob/' + uid); ok(r.status === 404 && !(await store.getBlob(uid + '_1')) && !(await store.getMeta('vid_' + uid)), 'deleting a video removes all pieces');
 
   // password change invalidates old sessions
   r = await j('POST', '/api/admin/password', { current: 'nope', next: 'AnotherPass-98765' }, H); ok(r.status === 400, 'wrong current password');

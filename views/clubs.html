@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<!--SEO-->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050506'/%3E%3Cpath d='M12 46V18l10 18 10-18v28M38 18h14M38 32h12M38 46h14' stroke='%23f4f4f2' stroke-width='4' fill='none' stroke-linecap='square'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="clubs">
+
+<!--NAV-->
+
+<main id="top" class="subpage">
+<!-- ─────────── CLUBS ─────────── -->
+<section class="section clubs page-top" id="clubs">
+  <div class="clubs-light" aria-hidden="true"></div>
+  <div class="wrap clubs-grid">
+    <div class="clubs-copy">
+      <h2 class="h2">Clubs, festivals<br>and organizers.</h2>
+      <p class="lead" id="clubIntro"></p>
+      <ul class="clubs-list">
+        <li>Club nights and residencies</li><li>Festival stages</li><li>Bars and lounges</li><li>Promoters and event organizers</li>
+      </ul>
+    </div>
+
+    <form class="form glass dark" id="clubForm" novalidate data-kind="club">
+      <label class="field"><span>Booking type</span>
+        <select name="event_type" id="clubType"></select><em class="err" data-for="event_type"></em></label>
+      <div class="row2">
+        <label class="field"><span>Venue or festival name</span><input name="venue"><em class="err" data-for="venue"></em></label>
+        <label class="field"><span>Location</span><input name="location" placeholder="City, country"><em class="err" data-for="location"></em></label>
+      </div>
+      <div class="row2">
+        <div class="field"><span>Event date</span><button type="button" class="datebtn" data-picker="event_date">Choose a date</button><input type="hidden" name="event_date"><em class="err" data-for="event_date"></em></div>
+        <label class="field"><span>Expected audience</span><input name="guests" inputmode="numeric" placeholder="e.g. 800"><em class="err" data-for="guests"></em></label>
+      </div>
+      <div class="row2">
+        <label class="field"><span>Contact name</span><input name="name" autocomplete="name"><em class="err" data-for="name"></em></label>
+        <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email"><em class="err" data-for="email"></em></label>
+      </div>
+      <label class="field"><span>Phone <small>(optional)</small></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"><em class="err" data-for="phone"></em></label>
+      <label class="field"><span>Event details</span><textarea name="notes" rows="4" maxlength="2000" placeholder="Line-up, set time, sound system, offer"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="form-error" role="alert" hidden></div>
+      <button class="btn btn-solid btn-block" type="submit"><span>Send club inquiry</span></button>
+    </form>
+
+    <div class="confirm glass dark" id="clubDone" hidden tabindex="-1">
+      <div class="tick" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg></div>
+      <h3>Inquiry received</h3>
+      <p>Thank you. DJ MARKY will review the details and reply to <strong data-fill="email"></strong>. The date is <strong>not confirmed yet</strong>.</p>
+      <p class="ref">Reference <strong data-fill="ref"></strong></p>
+      <button class="btn btn-ghost" data-again="clubForm">Send another inquiry</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!--FOOT-->
+
+<!--CAL-->
+</body>
+</html>

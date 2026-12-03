@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
 </head>
-<body class="is-loading">
+<body class="is-loading" data-page="home">
 
 <div id="loader" aria-hidden="true">
   <div class="loader-word">DJ MARKY</div>
@@ -19,32 +19,8 @@
   <div class="loader-count"><span id="loaderNum">0</span></div>
 </div>
 
-<header id="nav">
-  <a href="#top" class="logo" aria-label="DJ MARKY home">
-    <span class="logo-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span class="logo-text">DJ MARKY</span>
-  </a>
-  <nav class="nav-links" aria-label="Main">
-    <a href="#about">About</a>
-    <a href="#performances">Performances</a>
-    <a href="#booking">Book</a>
-    <a href="#clubs">Clubs &amp; festivals</a>
-    <a href="#contact">Contact</a>
-  </nav>
-  <a href="#booking" class="btn btn-small nav-cta">Book DJ MARKY</a>
-  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
-</header>
 
-<div id="menu" class="menu" aria-hidden="true">
-  <nav aria-label="Mobile">
-    <a href="#about">About</a>
-    <a href="#performances">Performances</a>
-    <a href="#booking">Book an event</a>
-    <a href="#clubs">Clubs &amp; festivals</a>
-    <a href="#contact">Contact</a>
-  </nav>
-  <a class="menu-ig" data-social="instagram" target="_blank" rel="noopener">Instagram</a>
-</div>
+<!--NAV-->
 
 <main id="top">
 <!-- ─────────── HERO ─────────── -->
@@ -63,7 +39,7 @@
     </h1>
     <p class="hero-intro" id="heroIntro"></p>
     <div class="hero-actions">
-      <a href="#booking" class="btn btn-solid">Book DJ MARKY</a>
+      <a href="/book" class="btn btn-solid">Book DJ MARKY</a>
       <a href="#performances" class="btn btn-ghost">Explore performances</a>
     </div>
   </div>
@@ -104,7 +80,7 @@
     </div>
 
     <div class="about-copy">
-      <h2 class="h2">The set is built<br>around the room.</h2>
+      <h2 class="h2" id="aboutTitle">The set is built around the room.</h2>
       <div class="bio" id="bio"></div>
       <dl class="facts" id="facts"></dl>
       <div class="chips" id="genres" aria-label="Music genres"></div>
@@ -141,100 +117,19 @@
   </div>
 </section>
 
-<!-- ─────────── BOOKING ─────────── -->
-<section class="section booking" id="booking">
-  <div class="wrap booking-grid">
-    <div class="booking-intro">
-      <h2 class="h2">Request DJ MARKY<br>for your event.</h2>
-      <p class="lead">Tell us the date and the occasion. DJ MARKY reviews each request personally and replies by email or phone. Sending a request does not confirm the date.</p>
-      <ul class="steps">
-        <li><strong>You send the request</strong><span>It takes under a minute.</span></li>
-        <li><strong>DJ MARKY reviews it</strong><span>Every request is accepted or declined by hand.</span></li>
-        <li><strong>You get a reply</strong><span>Confirmed dates are blocked for everyone else.</span></li>
-      </ul>
-    </div>
-
-    <form class="form glass" id="eventForm" novalidate data-kind="event">
-      <fieldset class="types" id="eventTypes"><legend>What is the occasion?</legend></fieldset>
-      <div class="err" data-for="event_type"></div>
-      <div class="row2">
-        <label class="field"><span>Full name</span><input name="name" autocomplete="name" required><em class="err" data-for="name"></em></label>
-        <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required><em class="err" data-for="phone"></em></label>
-      </div>
-      <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required><em class="err" data-for="email"></em></label>
-      <div class="row2">
-        <div class="field"><span>Event date</span><button type="button" class="datebtn" data-picker="event_date">Choose a date</button><input type="hidden" name="event_date"><em class="err" data-for="event_date"></em></div>
-        <label class="field"><span>Event location</span><input name="location" autocomplete="off" placeholder="City and venue"><em class="err" data-for="location"></em></label>
-      </div>
-      <details class="more">
-        <summary>Add more details <small>(optional)</small></summary>
-        <div class="row2">
-          <label class="field"><span>Expected guests</span><input name="guests" inputmode="numeric" placeholder="e.g. 120"><em class="err" data-for="guests"></em></label>
-          <label class="field"><span>Event duration</span><input name="duration" placeholder="e.g. 4 hours"></label>
-        </div>
-        <div class="row2">
-          <label class="field"><span>Preferred music genres</span><input name="genres" placeholder="e.g. House, Afro, Hip hop"></label>
-          <label class="field"><span>Estimated budget</span><input name="budget" placeholder="Optional"></label>
-        </div>
-        <label class="field"><span>Anything else we should know</span><textarea name="notes" rows="4" maxlength="2000"></textarea></label>
-      </details>
-      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="form-error" role="alert" hidden></div>
-      <button class="btn btn-solid btn-block" type="submit"><span>Send booking request</span></button>
-      <p class="fine">Your details are only used to answer this request.</p>
-    </form>
-
-    <div class="confirm glass" id="eventDone" hidden tabindex="-1">
-      <div class="tick" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg></div>
-      <h3>Request received</h3>
-      <p>Thank you. DJ MARKY will review your request and reply to <strong data-fill="email"></strong>. The date is <strong>not confirmed yet</strong>.</p>
-      <p class="ref">Reference <strong data-fill="ref"></strong></p>
-      <button class="btn btn-ghost" data-again="eventForm">Send another request</button>
-    </div>
-  </div>
-</section>
-
-<!-- ─────────── CLUBS ─────────── -->
-<section class="section clubs" id="clubs">
-  <div class="clubs-light" aria-hidden="true"></div>
-  <div class="wrap clubs-grid">
-    <div class="clubs-copy">
-      <h2 class="h2">Clubs, festivals<br>and organizers.</h2>
-      <p class="lead" id="clubIntro"></p>
-      <ul class="clubs-list">
-        <li>Club nights and residencies</li><li>Festival stages</li><li>Bars and lounges</li><li>Promoters and event organizers</li>
-      </ul>
-    </div>
-
-    <form class="form glass dark" id="clubForm" novalidate data-kind="club">
-      <label class="field"><span>Booking type</span>
-        <select name="event_type" id="clubType"></select><em class="err" data-for="event_type"></em></label>
-      <div class="row2">
-        <label class="field"><span>Venue or festival name</span><input name="venue"><em class="err" data-for="venue"></em></label>
-        <label class="field"><span>Location</span><input name="location" placeholder="City, country"><em class="err" data-for="location"></em></label>
-      </div>
-      <div class="row2">
-        <div class="field"><span>Event date</span><button type="button" class="datebtn" data-picker="event_date">Choose a date</button><input type="hidden" name="event_date"><em class="err" data-for="event_date"></em></div>
-        <label class="field"><span>Expected audience</span><input name="guests" inputmode="numeric" placeholder="e.g. 800"><em class="err" data-for="guests"></em></label>
-      </div>
-      <div class="row2">
-        <label class="field"><span>Contact name</span><input name="name" autocomplete="name"><em class="err" data-for="name"></em></label>
-        <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email"><em class="err" data-for="email"></em></label>
-      </div>
-      <label class="field"><span>Phone <small>(optional)</small></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"><em class="err" data-for="phone"></em></label>
-      <label class="field"><span>Event details</span><textarea name="notes" rows="4" maxlength="2000" placeholder="Line-up, set time, sound system, offer"></textarea></label>
-      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="form-error" role="alert" hidden></div>
-      <button class="btn btn-solid btn-block" type="submit"><span>Send club inquiry</span></button>
-    </form>
-
-    <div class="confirm glass dark" id="clubDone" hidden tabindex="-1">
-      <div class="tick" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg></div>
-      <h3>Inquiry received</h3>
-      <p>Thank you. DJ MARKY will review the details and reply to <strong data-fill="email"></strong>. The date is <strong>not confirmed yet</strong>.</p>
-      <p class="ref">Reference <strong data-fill="ref"></strong></p>
-      <button class="btn btn-ghost" data-again="clubForm">Send another inquiry</button>
-    </div>
+<!-- ─────────── BOOK ─────────── -->
+<section class="section cta" id="book-cta">
+  <div class="wrap cta-grid">
+    <a class="cta-card" href="/book">
+      <h2 class="h2">Book DJ MARKY<br>for your event</h2>
+      <p>Birthdays, weddings, private parties, school and corporate events. Pick a date and send a request in under a minute.</p>
+      <span class="btn btn-solid">Request a date</span>
+    </a>
+    <a class="cta-card dark" href="/clubs">
+      <h2 class="h2">Clubs, festivals<br>and organizers</h2>
+      <p>Club nights, festival stages, bars and residencies. Send the venue details and get a personal reply.</p>
+      <span class="btn btn-ghost">Send an inquiry</span>
+    </a>
   </div>
 </section>
 
@@ -245,25 +140,11 @@
     <div class="contact-grid" id="contactGrid"></div>
   </div>
 </section>
-</main>
 
-<footer class="footer">
-  <div class="wrap footer-row">
-    <span class="logo-text">DJ MARKY</span>
-    <span class="fine" id="copy"></span>
-    <a data-social="instagram" target="_blank" rel="noopener" class="follow">Follow on Instagram</a>
-  </div>
-</footer>
+<!--FOOT-->
 
 <a href="#booking" class="sticky-book" id="stickyBook">Book DJ MARKY</a>
 
-<!-- date picker popover -->
-<div class="cal" id="cal" role="dialog" aria-label="Choose a date" hidden>
-  <div class="cal-head"><button type="button" id="calPrev" aria-label="Previous month">&lsaquo;</button><strong id="calTitle"></strong><button type="button" id="calNext" aria-label="Next month">&rsaquo;</button></div>
-  <div class="cal-dow"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
-  <div class="cal-days" id="calDays"></div>
-  <div class="cal-key"><i class="k-off"></i> Not available</div>
-</div>
 
 <!-- lightbox -->
 <div class="lightbox" id="lightbox" hidden>
@@ -271,6 +152,6 @@
   <div class="lb-body" id="lbBody"></div>
 </div>
 
-<script src="/js/main.js" defer></script>
+
 </body>
 </html>
