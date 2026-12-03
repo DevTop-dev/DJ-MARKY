@@ -22,6 +22,22 @@ const run = async (fn, ok) => { try { const r = await fn(); if (ok) toast(ok); r
 const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const pad = n => String(n).padStart(2, '0');
 
+
+/* shrink photos in the browser so they fit the 900 KB storage limit and load fast */
+async function shrinkImage(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file); let scale = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    for (let round = 0; round < 6; round++) {
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+      const g = c.getContext('2d'); g.fillStyle = '#050506'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+      for (const q of [.86, .76, .66, .56]) { const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); if (b && b.size <= 820 * 1024) return new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }); }
+      scale *= .8;
+    }
+  } catch { /* fall through: the server reports a clear size error */ }
+  return file;
+}
+
 /* ── auth ── */
 function showLogin() { $('#app').hidden = true; $('#login').hidden = false; CSRF = ''; }
 async function showApp() { $('#login').hidden = true; $('#app').hidden = false; go('bookings'); }
@@ -118,19 +134,19 @@ function dayDrawer(iso, bs, bl, redraw) {
 /* ══════════ MEDIA ══════════ */
 async function viewMedia(root) {
   root.replaceChildren(el('h1', { text: 'Media' }));
-  const file = el('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.mp3,.wav,.m4a,.ogg', multiple: '' });
+  const file = el('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp,.gif,.mp3,.wav,.m4a,.ogg', multiple: '' });
   const title = el('input', { placeholder: 'Title (optional)' }); const prog = el('div', { class: 'prog', hidden: '' }, el('i'));
   const up = el('button', { class: 'btn primary', onclick: async () => {
     if (!file.files.length) return toast('Choose a file first.', true);
     up.disabled = true; prog.hidden = false;
-    for (const f of file.files) { await new Promise(res => { const fd = new FormData(); fd.append('title', file.files.length === 1 ? title.value : ''); fd.append('file', f); const x = new XMLHttpRequest(); x.open('POST', '/api/admin/upload'); x.setRequestHeader('X-CSRF-Token', CSRF); x.upload.onprogress = e => { prog.firstChild.style.width = (e.loaded / e.total * 100) + '%'; }; x.onload = () => { if (x.status >= 300) toast((JSON.parse(x.responseText || '{}').error) || 'Upload failed.', true); res(); }; x.onerror = () => { toast('Upload failed. Check your connection.', true); res(); }; x.send(fd); }); }
+    for (const f of file.files) { await new Promise(async res => { const fd = new FormData(); fd.append('title', file.files.length === 1 ? title.value : ''); fd.append('file', await shrinkImage(f)); const x = new XMLHttpRequest(); x.open('POST', '/api/admin/upload'); x.setRequestHeader('X-CSRF-Token', CSRF); x.upload.onprogress = e => { prog.firstChild.style.width = (e.loaded / e.total * 100) + '%'; }; x.onload = () => { if (x.status >= 300) toast((JSON.parse(x.responseText || '{}').error) || 'Upload failed.', true); res(); }; x.onerror = () => { toast('Upload failed. Check your connection.', true); res(); }; x.send(fd); }); }
     up.disabled = false; prog.hidden = true; prog.firstChild.style.width = 0; file.value = ''; title.value = ''; toast('Upload finished.'); load();
   } }, 'Upload');
-  const igUrl = el('input', { placeholder: 'https://www.instagram.com/reel/…' }); const igTitle = el('input', { placeholder: 'Title (optional)' });
+  const igUrl = el('input', { placeholder: 'https://www.instagram.com/reel/… or https://…/video.mp4' }); const igTitle = el('input', { placeholder: 'Title (optional)' });
   const add = el('button', { class: 'btn primary', onclick: async () => { if (await run(() => api('POST', '/api/admin/media/link', { url: igUrl.value, title: igTitle.value }), 'Instagram link added.')) { igUrl.value = igTitle.value = ''; load(); } } }, 'Add link');
   const grid = el('div', { class: 'media-grid' });
-  root.append(el('div', { class: 'panel' }, el('h2', { text: 'Upload photos, videos or music previews' }), el('div', { class: 'grid2' }, file, title), prog, el('div', {}, up), el('p', { class: 'hint', text: 'JPG, PNG, WebP, GIF, MP4, WebM, MOV, MP3, WAV, M4A, OGG. Use compressed MP4 (H.264) for the fastest loading on phones.' })),
-    el('div', { class: 'panel' }, el('h2', { text: 'Add an Instagram reel or post' }), el('div', { class: 'grid2' }, igUrl, igTitle), el('div', {}, add), el('p', { class: 'hint', text: 'The reel is shown using Instagram’s official embed. The post must be public.' })), grid);
+  root.append(el('div', { class: 'panel' }, el('h2', { text: 'Upload photos or music previews' }), el('div', { class: 'grid2' }, file, title), prog, el('div', {}, up), el('p', { class: 'hint', text: 'Photos are shrunk automatically to load fast. Music previews must be short MP3, M4A or WAV clips (under 900 KB, about 45 seconds). Videos: add an Instagram reel or a direct video link below.' })),
+    el('div', { class: 'panel' }, el('h2', { text: 'Add an Instagram reel, post or video link' }), el('div', { class: 'grid2' }, igUrl, igTitle), el('div', {}, add), el('p', { class: 'hint', text: 'Instagram links use Instagram’s official embed, and the post must be public. A video link must be a direct https link to an MP4 or WebM file.' })), grid);
   async function load() {
     const { media } = await api('GET', '/api/admin/media').catch(e => (toast(e.message, true), { media: [] }));
     grid.replaceChildren(...(media.length ? media.map((m, i) => {
@@ -153,15 +169,15 @@ async function viewSite(root) {
   const inputs = {};
   const field = (key, label, o = {}) => { const i = el(o.area ? 'textarea' : 'input', { placeholder: o.ph || '', ...(o.area ? { rows: o.rows || 4 } : { type: o.type || 'text' }) }); i.value = s[key] || ''; inputs[key] = i; return el('label', {}, label, i, o.hint ? el('span', { class: 'hint', text: o.hint }) : null); };
   const asset = (key, label, hint) => {
-    const prev = el('span', { class: 'hint', text: s[key] ? 'Current: ' + s[key] : 'Nothing set.' }); const f = el('input', { type: 'file', accept: key === 'heroMedia' ? '.jpg,.jpeg,.png,.webp,.mp4,.webm' : '.jpg,.jpeg,.png,.webp' });
-    f.addEventListener('change', async () => { if (!f.files[0]) return; const fd = new FormData(); fd.append('file', f.files[0]); const r = await run(() => api('POST', '/api/admin/upload?purpose=asset', fd, true)); if (r) { inputs[key].value = r.url; prev.textContent = 'Uploaded. Press Save changes to publish.'; } });
+    const prev = el('span', { class: 'hint', text: s[key] ? 'Current: ' + s[key] : 'Nothing set.' }); const f = el('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp' });
+    f.addEventListener('change', async () => { if (!f.files[0]) return; const fd = new FormData(); fd.append('file', await shrinkImage(f.files[0])); const r = await run(() => api('POST', '/api/admin/upload?purpose=asset', fd, true)); if (r) { inputs[key].value = r.url; prev.textContent = 'Uploaded. Press Save changes to publish.'; } });
     const i = el('input', { type: 'text', placeholder: 'Or paste a link' }); i.value = s[key] || ''; inputs[key] = i;
     return el('div', { class: 'panel' }, el('strong', { text: label }), f, i, prev, el('span', { class: 'hint', text: hint }));
   };
   const save = el('button', { class: 'btn primary', onclick: async () => { const body = {}; for (const k in inputs) body[k] = inputs[k].value; if (await run(() => api('PUT', '/api/admin/settings', body), 'Saved. The website is updated.')) { } } }, 'Save changes');
   root.append(
     el('div', { class: 'panel' }, el('h2', { text: 'Homepage' }), field('heroTagline', 'Line above the name', { ph: 'Live sets for clubs, festivals and private events.' }), field('intro', 'Short introduction', { area: true, rows: 3 })),
-    asset('heroMedia', 'Homepage background (video or photo)', 'Optional. Without one, the animated light rig plays. Keep videos under 20 MB and muted.'),
+    asset('heroMedia', 'Homepage background photo', 'Optional. Without one, the animated light rig plays. For a background video paste a direct https link to an MP4 in the box instead.'),
     el('div', { class: 'panel' }, el('h2', { text: 'About' }), field('bio', 'Biography', { area: true, rows: 7, hint: 'Separate paragraphs with a blank line. Only write what is true.' }),
       el('div', { class: 'grid2' }, field('genres', 'Music genres', { ph: 'House, Afro, Hip hop', hint: 'Separate with commas. Hidden when empty.' }), field('based', 'Based in')), field('experience', 'Experience', { hint: 'Shown only when filled in.' })),
     asset('aboutPhoto', 'About photo (shown on the record)', 'Optional. A square or portrait photo works best.'),
@@ -178,7 +194,7 @@ function viewSecurity(root) {
   root.replaceChildren(el('h1', { text: 'Security' }));
   const cur = el('input', { type: 'password', autocomplete: 'current-password' }), nxt = el('input', { type: 'password', autocomplete: 'new-password' });
   root.append(el('div', { class: 'panel', style: 'max-width:480px' }, el('h2', { text: 'Change password' }), el('label', {}, 'Current password', cur), el('label', {}, 'New password', nxt, el('span', { class: 'hint', text: 'At least 10 characters.' })),
-    el('div', {}, el('button', { class: 'btn primary', onclick: async () => { if (await run(() => api('POST', '/api/admin/password', { current: cur.value, next: nxt.value }), 'Password changed.')) cur.value = nxt.value = ''; } }, 'Change password'))));
+    el('div', {}, el('button', { class: 'btn primary', onclick: async () => { const r = await run(() => api('POST', '/api/admin/password', { current: cur.value, next: nxt.value }), 'Password changed.'); if (r) { if (r.csrf) CSRF = r.csrf; cur.value = nxt.value = ''; } } }, 'Change password'))));
 }
 
 /* ── boot ── */

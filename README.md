@@ -1,45 +1,56 @@
 # DJ MARKY – website, booking system and dashboard
 
-Zero npm dependencies. Needs **Node 22.5 or newer** (it uses the built-in SQLite).
+No npm dependencies. Node 22 or newer. Data is stored in **Firestore** (free Spark plan is enough) or, for local development, in a JSON file.
 
-## Run it
+## Deploy on Vercel (what this repo is set up for)
+
+1. Create a Firebase project (Spark plan), enable **Firestore** (production mode, so the client rules deny everything; the server uses a service account and never exposes the database to browsers).
+2. In Vercel, project **Settings, Environment Variables**, add:
+
+| Name | Value |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT` | the full service-account JSON file contents |
+| `ADMIN_USER` | dashboard username |
+| `ADMIN_PASSWORD` | dashboard password (10+ characters; can be changed later in the dashboard) |
+| `SESSION_SECRET` | any random text, 32+ characters |
+| `SITE_URL` | optional, e.g. `https://your-domain.com`, used for SEO links |
+| `NOTIFY_WEBHOOK_URL` | optional Discord or Slack webhook (also editable in the dashboard) |
+
+3. Push to `main`. Vercel deploys automatically. The dashboard is at `/admin`.
+
+## Run locally
 
 ```bash
-cp .env.example .env        # optional, then export the variables or set them on your host
-npm start                   # http://localhost:3000
+ADMIN_PASSWORD=choose-a-password npm start   # http://localhost:3000, data in ./data/store.json
+npm test                                      # 119 end-to-end checks against a fake Firestore and the file store
 ```
 
-On first start an admin account is created. Set `ADMIN_USER` and `ADMIN_PASSWORD`, or leave the password empty and a random one is printed in the console and saved to `data/FIRST_LOGIN.txt`. Log in at **/admin**, change the password under Security, then delete that file.
-
-## Deploy
-
-Any host that runs Node works (Render, Railway, Fly.io, a VPS). Two things matter:
-
-1. **Mount a persistent disk** and point `DATA_DIR` at it. The database and every uploaded photo and video live there.
-2. Set `TRUST_PROXY=1` and `SITE_URL=https://your-domain.com`. Serve it over HTTPS so admin cookies are marked Secure.
-
-A `Dockerfile` is included (`docker build -t marky . && docker run -p 3000:3000 -v marky-data:/data marky`).
+Without `ADMIN_PASSWORD` a random password is printed once on first start. Set `FIREBASE_SERVICE_ACCOUNT` to use Firestore locally too.
 
 ## What is inside
 
 | Area | How it works |
 |---|---|
 | Public site | Cinematic hero, about, performance gallery with media player, event booking, club and festival inquiries, contact, mobile menu. |
-| Booking | Saved in the database, never auto-confirmed. Visitors see unavailable dates in the calendar picker. |
-| Double bookings | A confirmed date is closed to new requests. Accepting a second request for the same date is refused. Dates can also be blocked by hand. |
-| Notifications | Paste a Discord or Slack webhook in Dashboard, Website. Telegram works through `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. |
-| Dashboard | Bookings (accept, reject, cancel, notes, email/call/WhatsApp links), monthly calendar, media uploads and Instagram links, all website text and contact details, password change. |
-| Security | Scrypt password hashing, HttpOnly SameSite=Strict session cookie, CSRF token on every change, login rate limit, strict CSP on the dashboard, upload type allow-list, path traversal protection. |
-| Spam | Hidden honeypot field, minimum fill time, per-IP rate limits, input validation, duplicate-request detection. |
+| Booking | Saved in Firestore, never auto-confirmed. Visitors see unavailable dates in the calendar picker. |
+| Double bookings | Each confirmed or blocked date is an atomic lock document in Firestore, so two requests can never both be confirmed for the same date. |
+| Notifications | Discord or Slack webhook in Dashboard, Website. Telegram through `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. |
+| Dashboard | Bookings (accept, reject, cancel, notes, email/call/WhatsApp), monthly calendar, media, all website text and contact details, password change. |
+| Security | Scrypt password hashing, signed HttpOnly SameSite=Strict session cookie, CSRF token on every change, login rate limit, strict CSP on the dashboard, upload allow-list. |
+| Spam | Hidden honeypot field, minimum fill time, per-IP rate limits (per server instance on Vercel), validation, duplicate detection. |
 | SEO | Server-rendered title, description, Open Graph and JSON-LD, `sitemap.xml`, `robots.txt`. |
 
-## Instagram
+## Media
 
-Instagram does not allow automated reading of profiles, so nothing is scraped and no password is ever requested. In Dashboard, Media, paste the link of any public reel or post. It appears in the gallery through Instagram's official embed. Photos and videos can also be uploaded directly.
+- **Photos** are shrunk in the browser to under 900 KB and stored in Firestore. **Music previews** must be short clips under 900 KB (about 45 seconds of MP3).
+- **Videos** are not uploaded. Add an Instagram reel or a direct `https` link to an MP4 or WebM instead. (Firestore documents are limited to 1 MiB; large video upload would need object storage such as Vercel Blob or Firebase Storage on the paid Blaze plan.)
+- Instagram does not allow automated reading of profiles, so nothing is scraped and no password is ever requested. Paste the link of a public reel or post and it is shown through Instagram's official embed.
 
 ## Before launch
 
-- Open Dashboard, Website and replace the neutral placeholder text with DJ MARKY's real biography, genres, email, phone and WhatsApp number. Empty fields stay hidden on the site.
-- Upload a hero video or photo. Without one the animated light rig plays.
-- Add a notification webhook and press "Save and send test".
-- Email delivery is not built in. Notifications go through the webhook or Telegram, and every request is always visible in the dashboard.
+- Dashboard, Website: replace the neutral placeholder text with DJ MARKY's real biography, genres, email, phone and WhatsApp. Empty fields stay hidden.
+- Add a notification webhook and press "Save and send test". Email delivery is not built in.
+
+## Other hosts
+
+`server.js` runs the same code on any Node host with a persistent disk (set `DATA_DIR`), or use the included `Dockerfile`.
