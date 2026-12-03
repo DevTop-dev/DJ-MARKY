@@ -57,7 +57,7 @@ Without `ADMIN_PASSWORD` a random password is printed once on first start. Set `
 
 
 ## Pages
-- `/` home, `/book` private-event booking, `/clubs` club and festival inquiries, `/admin` dashboard (also linked as "Admin login" in the footer).
+- `/` home, `/book` private-event booking, `/clubs` club and festival inquiries, `/admin` dashboard (not linked anywhere on the site, open it by typing the address).
 
 ## Media uploads
 - Photos (auto-shrunk) and short audio previews up to 900 KB are stored in Firestore.

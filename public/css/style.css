@@ -237,8 +237,6 @@ a.c-card:hover{border-color:var(--bone);transform:translateY(-4px)}
 
 .sticky-book{display:none}
 .foot-links{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
-.admin-link{color:var(--smoke);font-size:13px;font-weight:600;border:1px solid var(--line);padding:6px 14px;border-radius:999px;transition:color .25s,border-color .25s}
-.admin-link:hover{color:var(--bone);border-color:var(--bone)}
 
 /* home: entry cards for the two booking pages */
 .cta{background:linear-gradient(180deg,var(--coal),var(--ink))}

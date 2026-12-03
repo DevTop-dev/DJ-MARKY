@@ -140,7 +140,7 @@ async function suite(label, store) {
   // separate pages
   for (const [p, needle, absent] of [['__home', 'id="hero"', 'id="eventForm"'], ['__book', 'id="eventForm"', 'id="hero"'], ['__clubs', 'id="clubForm"', 'id="eventForm"']]) {
     r = await fetch(S + '/api/index?__p=' + p); const h = await r.text();
-    ok(r.status === 200 && h.includes(needle) && !h.includes(absent) && h.includes('id="nav"') && h.includes('href="/admin"') && !h.includes('<!--NAV-->') && !h.includes('<!--FOOT-->'), 'page ' + p);
+    ok(r.status === 200 && h.includes(needle) && !h.includes(absent) && h.includes('id="nav"') && !h.includes('href="/admin"') && !h.includes('<!--NAV-->') && !h.includes('<!--FOOT-->'), 'page ' + p);
   }
   r = await fetch(S + '/book'); ok(r.status === 200 && (await r.text()).includes('<title>Book DJ MARKY'), '/book path');
   r = await fetch(S + '/clubs'); ok(r.status === 200, '/clubs path');
