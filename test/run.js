@@ -67,7 +67,7 @@ async function suite(label, store) {
   const srv = http.createServer((q, s) => app.handler(q, s)); await new Promise(r => srv.listen(0, '127.0.0.1', r)); const S = 'http://127.0.0.1:' + srv.address().port;
   const j = (m, p, body, h = {}) => fetch(S + p, { method: m, headers: { 'Content-Type': 'application/json', ...h }, body: body ? JSON.stringify(body) : undefined });
   const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); const ts = () => Date.now() - 5000;
-  const book = (o = {}) => j('POST', '/api/bookings', { kind: 'event', name: 'Anna Pop', email: 'anna@example.com', phone: '+40712345678', event_type: 'Wedding', event_date: day(30), location: 'Cluj-Napoca', ts: ts(), ...o });
+  const book = (o = {}) => j('POST', '/api/bookings', { kind: 'event', name: 'Anna Pop', email: 'anna@example.com', phone: '+40712345678', event_type: 'Birthday party', event_date: day(30), location: 'Cluj-Napoca', ts: ts(), ...o });
   const login = async (pw = 'TestPass12345') => { const r = await j('POST', '/api/auth/login', { username: 'marky', password: pw }); return { r, cookie: (r.headers.get('set-cookie') || '').split(';')[0], body: await r.json() }; };
 
   let r = await j('GET', '/api/site'); ok(r.status === 200 && (await r.json()).settings.brand === 'DJ MARKY', 'site settings');
@@ -170,6 +170,7 @@ async function suite(label, store) {
   r = await j('PUT', '/api/admin/settings', { heroMedia: asset.url }, H); r = await j('GET', '/api/site'); ok((await r.json()).settings.heroMediaType === 'image', 'hero image type detected');
   r = await j('DELETE', '/api/admin/media/' + vj.id, null, H); r = await fetch(S + '/api/blob/' + uid); ok(r.status === 404 && !(await store.getBlob(uid + '_1')) && !(await store.getMeta('vid_' + uid)), 'deleting a video removes all pieces');
 
+  r = await book({ event_type: 'Wedding', email: 'w@example.com' }); ok(r.status === 422, 'wedding is no longer a booking type');
   // emails
   MAILS.length = 0; r = await j('PUT', '/api/admin/settings', { email: 'djmarky@example.com' }, H);
   r = await book({ email: 'mail1@example.com', name: 'Mia Kovacs', event_date: day(60) }); const mb = await r.json(); ok(r.status === 201 && mb.reference, 'booking for email test');

@@ -25,7 +25,7 @@ const pad = n => String(n).padStart(2, '0');
 
 /* shrink photos in the browser so they fit the 900 KB storage limit and load fast */
 async function shrinkImage(file) {
-  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type)) return file;
   try {
     const bmp = await createImageBitmap(file); let scale = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
     for (let round = 0; round < 6; round++) {
@@ -155,7 +155,7 @@ function dayDrawer(iso, bs, bl, redraw) {
 /* ══════════ MEDIA ══════════ */
 async function viewMedia(root) {
   root.replaceChildren(el('h1', { text: 'Media' }));
-  const file = el('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.mp3,.wav,.m4a,.ogg', multiple: '' });
+  const file = el('input', { type: 'file', accept: 'image/*,video/*,audio/*', multiple: '' });
   const title = el('input', { placeholder: 'Title (optional)' }); const prog = el('div', { class: 'prog', hidden: '' }, el('i'));
   const up = el('button', { class: 'btn primary', onclick: async () => {
     if (!file.files.length) return toast('Choose a file first.', true);
@@ -194,7 +194,7 @@ async function viewSite(root) {
   api('GET', '/api/admin/stats').then(st => { mailState.textContent = st.mail ? 'Email sending is set up.' : 'Email sending is not set up yet. Add GOOGLE_MAIL_URL and GOOGLE_MAIL_SECRET in Vercel, then redeploy.'; }).catch(() => { mailState.textContent = ''; });
   const field = (key, label, o = {}) => { const i = el(o.area ? 'textarea' : 'input', { placeholder: o.ph || '', ...(o.area ? { rows: o.rows || 4 } : { type: o.type || 'text' }) }); i.value = s[key] || ''; inputs[key] = i; return el('label', {}, label, i, o.hint ? el('span', { class: 'hint', text: o.hint }) : null); };
   const asset = (key, label, hint) => {
-    const prev = el('span', { class: 'hint', text: s[key] ? 'Current: ' + s[key] : 'Nothing set.' }); const f = el('input', { type: 'file', accept: key === 'heroMedia' ? '.jpg,.jpeg,.png,.webp,.mp4,.webm,.mov' : '.jpg,.jpeg,.png,.webp' });
+    const prev = el('span', { class: 'hint', text: s[key] ? 'Current: ' + s[key] : 'Nothing set.' }); const f = el('input', { type: 'file', accept: key === 'heroMedia' ? 'image/*,video/*' : 'image/*' });
     f.addEventListener('change', async () => {
       const file0 = f.files[0]; if (!file0) return; let r;
       if (VIDEO_RE.test(file0.name)) { prev.textContent = 'Uploading video…'; r = await run(() => uploadVideo(file0, { purpose: 'asset' }, p => { prev.textContent = 'Uploading video… ' + Math.round(p * 100) + '%'; })); }
