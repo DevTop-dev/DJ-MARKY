@@ -63,3 +63,6 @@ Without `ADMIN_PASSWORD` a random password is printed once on first start. Set `
 - Photos (auto-shrunk) and short audio previews up to 900 KB are stored in Firestore.
 - Videos (MP4, WebM, MOV) up to 30 MB are uploaded in 720 KB pieces and served with HTTP range requests. Keep clips short and compressed; Firestore's free tier has daily read limits.
 - The About section (title, biography, photo) is edited in Dashboard, Website.
+
+## Emails
+Set `BREVO_API_KEY` (or `RESEND_API_KEY`) and `MAIL_FROM` (a sender address verified at the provider). Customers then get an email when they send a request and when it is accepted, rejected or cancelled; the owner gets one per new request at the public email. Without these variables the site works as before and no emails are sent.

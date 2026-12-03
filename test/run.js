@@ -11,6 +11,15 @@ const app = require('../lib/app');
 let pass = 0, failed = 0;
 const ok = (cond, name, extra = '') => { if (cond) pass++; else { failed++; console.log('  FAIL:', name, extra); } };
 
+
+/* ── fake email provider (Brevo) ── */
+const MAILS = []; let MAIL_FAIL = false; const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, opt) => {
+  if (String(url).startsWith('https://api.brevo.com/')) { if (MAIL_FAIL) return new Response('{"message":"nope"}', { status: 401 }); MAILS.push({ headers: opt.headers, ...JSON.parse(opt.body) }); return new Response('{"messageId":"x"}', { status: 201 }); }
+  return realFetch(url, opt);
+};
+process.env.BREVO_API_KEY = ' "test-key" '; process.env.MAIL_FROM = 'marky@example.com';
+
 /* ── fake Firestore ── */
 function fakeFirestore() {
   const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -157,6 +166,30 @@ async function suite(label, store) {
   r = await j('PUT', '/api/admin/settings', { heroMedia: av.url, aboutTitle: 'Custom about title' }, H); r = await j('GET', '/api/site'); const s3 = (await r.json()).settings; ok(s3.heroMediaType === 'video' && s3.aboutTitle === 'Custom about title', 'hero type detected and about title editable', JSON.stringify([s3.heroMediaType, s3.aboutTitle]));
   r = await j('PUT', '/api/admin/settings', { heroMedia: asset.url }, H); r = await j('GET', '/api/site'); ok((await r.json()).settings.heroMediaType === 'image', 'hero image type detected');
   r = await j('DELETE', '/api/admin/media/' + vj.id, null, H); r = await fetch(S + '/api/blob/' + uid); ok(r.status === 404 && !(await store.getBlob(uid + '_1')) && !(await store.getMeta('vid_' + uid)), 'deleting a video removes all pieces');
+
+  // emails
+  MAILS.length = 0; r = await j('PUT', '/api/admin/settings', { email: 'djmarky@example.com' }, H);
+  r = await book({ email: 'mail1@example.com', name: 'Mia Kovacs', event_date: day(60) }); const mb = await r.json(); ok(r.status === 201 && mb.reference, 'booking for email test');
+  const cm = MAILS.find(m => m.to[0].email === 'mail1@example.com'), om = MAILS.find(m => m.to[0].email === 'djmarky@example.com');
+  ok(cm && /received/i.test(cm.htmlContent) && cm.subject.includes(mb.reference) && cm.sender.email === 'marky@example.com' && cm.replyTo.email === 'djmarky@example.com' && cm.headers['api-key'] === 'test-key', 'customer gets a received email (key cleaned, reply-to set)', JSON.stringify(cm && cm.subject));
+  ok(om && om.subject.includes('New booking request'), 'DJ gets a new request email');
+  ok(cm && !cm.htmlContent.includes('<script') && cm.textContent.includes('not confirmed yet'), 'received email says it is not confirmed');
+  r = await j('GET', '/api/admin/bookings?status=pending', null, H); const mid = (await r.json()).bookings.find(x => x.email === 'mail1@example.com').id;
+  MAILS.length = 0; r = await j('PATCH', '/api/admin/bookings/' + mid, { status: 'confirmed', message: 'See you <b>there</b>!' }, H); let pj = await r.json();
+  ok(r.status === 200 && pj.emailed === 'sent' && MAILS.length === 1 && MAILS[0].to[0].email === 'mail1@example.com' && /confirmed/i.test(MAILS[0].subject) && MAILS[0].htmlContent.includes('See you &lt;b&gt;there') && !MAILS[0].htmlContent.includes('<b>there'), 'confirm emails the customer, message escaped');
+  r = await j('GET', '/api/availability'); ok((await r.json()).unavailable.includes(day(60)), 'confirmed date is now unavailable on the site');
+  MAILS.length = 0; r = await j('PATCH', '/api/admin/bookings/' + mid, { admin_note: 'x' }, H); ok(MAILS.length === 0, 'note change sends no email');
+  MAILS.length = 0; r = await j('PATCH', '/api/admin/bookings/' + mid, { status: 'confirmed' }, H); ok(MAILS.length === 0, 'same status again sends no email');
+  r = await j('PATCH', '/api/admin/bookings/' + mid, { status: 'cancelled' }, H); ok(MAILS.length === 1 && /cancelled/i.test(MAILS[0].subject), 'cancel emails the customer');
+  r = await j('GET', '/api/availability'); ok(!(await r.json()).unavailable.includes(day(60)), 'cancelled date opens again');
+  MAILS.length = 0; r = await j('PATCH', '/api/admin/bookings/' + mid, { status: 'rejected', notify: false }, H); ok(MAILS.length === 0, 'admin can skip the email');
+  r = await j('PATCH', '/api/admin/bookings/' + mid, { status: 'pending' }, H); ok(MAILS.length === 0, 'reopening sends no email');
+  MAILS.length = 0; r = await j('PATCH', '/api/admin/bookings/' + mid, { status: 'rejected' }, H); ok(MAILS.length === 1 && /about your request/i.test(MAILS[0].subject), 'reject emails the customer');
+  app._resetLimits(); MAIL_FAIL = true; r = await book({ email: 'mail2@example.com', name: 'Noah Ionescu', event_date: day(61) }); ok(r.status === 201, 'booking still works when the email service fails'); MAIL_FAIL = false;
+  r = await j('POST', '/api/admin/test-email', {}, H); ok(r.status === 200, 'test email route');
+  r = await j('POST', '/api/admin/blocked', { date: day(70), reason: 'Private' }, H); ok(r.status === 200 || r.status === 201, 'admin blocks a day');
+  r = await book({ email: 'mail3@example.com', name: 'Eli Pop', event_date: day(70) }); ok(r.status === 409, 'customers cannot book a day the admin blocked');
+  app._resetLimits(); r = await j('DELETE', '/api/admin/blocked/' + day(70), null, H); r = await book({ email: 'mail3@example.com', name: 'Eli Pop', event_date: day(70) }); ok(r.status === 201, 'unblocked day can be booked again');
 
   // password change invalidates old sessions
   r = await j('POST', '/api/admin/password', { current: 'nope', next: 'AnotherPass-98765' }, H); ok(r.status === 400, 'wrong current password');

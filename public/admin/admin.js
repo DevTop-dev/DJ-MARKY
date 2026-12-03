@@ -103,7 +103,10 @@ function bookingDrawer(b, reload) {
   const rows = [['Reference', b.ref], ['Status', b.status], ['Type', b.event_type + (b.kind === 'club' ? ' (club / festival)' : '')], ['Date', fmtDate(b.event_date)], ['Location', b.location], ['Venue', b.venue], ['Guests', b.guests], ['Genres', b.genres], ['Duration', b.duration], ['Budget', b.budget], ['Contact', b.name], ['Email', b.email], ['Phone', b.phone], ['Notes', b.notes], ['Received', b.created_at + ' UTC']].filter(r => r[1] !== '' && r[1] != null);
   const dl = el('dl', { class: 'kv' }); rows.forEach(([k, v]) => dl.append(el('dt', { text: k }), el('dd', { text: String(v) })));
   const note = el('textarea', { placeholder: 'Private note (only you see this)' }); note.value = b.admin_note || '';
-  const set = (status, msg) => async () => { if (await run(() => api('PATCH', '/api/admin/bookings/' + b.id, { status }), msg)) { closeDrawer(); reload(); } };
+  const msg = el('textarea', { placeholder: 'Optional message for the customer (added to the email)', rows: 3 }); const sendMail = el('input', { type: 'checkbox', checked: '' }); sendMail.checked = true;
+  const mailLine = el('label', { class: 'hint', style: 'display:flex;gap:8px;align-items:center;margin:6px 0' }, sendMail, 'Email the customer about this decision');
+  const EMAIL_MSG = { sent: ' The customer was emailed.', 'not-configured': ' No email was sent: email is not set up yet (Security tab).', failed: ' The email could not be sent.', 'bad-recipient': ' The email address looks invalid.' };
+  const set = (status, text) => async () => { const r = await run(() => api('PATCH', '/api/admin/bookings/' + b.id, { status, notify: sendMail.checked, message: msg.value }), null); if (r) { toast(text + (sendMail.checked && status !== 'pending' ? (EMAIL_MSG[r.emailed] || '') : ''), r.emailed === 'failed'); closeDrawer(); reload(); } };
   const wa = (b.phone || '').replace(/\D/g, '');
   const contact = el('div', { class: 'actions' },
     el('a', { class: 'btn sm', href: `mailto:${b.email}?subject=${encodeURIComponent('DJ MARKY booking ' + b.ref)}` }, 'Email'),
@@ -114,7 +117,7 @@ function bookingDrawer(b, reload) {
     b.status === 'pending' ? el('button', { class: 'btn danger', onclick: set('rejected', 'Booking rejected.') }, 'Reject') : null,
     b.status === 'confirmed' ? el('button', { class: 'btn danger', onclick: set('cancelled', 'Booking cancelled. The date is open again.') }, 'Cancel booking') : null,
     (b.status === 'rejected' || b.status === 'cancelled') ? el('button', { class: 'btn', onclick: set('pending', 'Moved back to pending.') }, 'Reopen') : null);
-  openDrawer(el('div', { class: 'actions' }, el('h2', { text: `${b.name}` }), el('span', { class: 'pill ' + b.status, text: b.status })), dl, el('h2', { text: 'Contact' }), contact, el('h2', { text: 'Decision' }), act,
+  openDrawer(el('div', { class: 'actions' }, el('h2', { text: `${b.name}` }), el('span', { class: 'pill ' + b.status, text: b.status })), dl, el('h2', { text: 'Contact' }), contact, el('h2', { text: 'Decision' }), msg, mailLine, act,
     el('h2', { text: 'Note' }), note, el('div', { class: 'actions' }, el('button', { class: 'btn sm', onclick: async () => { await run(() => api('PATCH', '/api/admin/bookings/' + b.id, { admin_note: note.value }), 'Note saved.'); } }, 'Save note'),
       el('button', { class: 'btn sm danger', onclick: async () => { if (confirm('Delete this request permanently?')) { await run(() => api('DELETE', '/api/admin/bookings/' + b.id), 'Deleted.'); closeDrawer(); reload(); } } }, 'Delete')));
 }
@@ -187,7 +190,8 @@ async function viewMedia(root) {
 async function viewSite(root) {
   root.replaceChildren(el('h1', { text: 'Website' }));
   const { settings: s } = await api('GET', '/api/admin/settings').catch(e => (toast(e.message, true), { settings: {} }));
-  const inputs = {};
+  const inputs = {}; const mailState = el('p', { class: 'hint', text: 'Checking…' });
+  api('GET', '/api/admin/stats').then(st => { mailState.textContent = st.mail ? 'Email sending is set up.' : 'Email sending is not set up yet. Add BREVO_API_KEY and MAIL_FROM in Vercel (see the guide), then redeploy.'; }).catch(() => { mailState.textContent = ''; });
   const field = (key, label, o = {}) => { const i = el(o.area ? 'textarea' : 'input', { placeholder: o.ph || '', ...(o.area ? { rows: o.rows || 4 } : { type: o.type || 'text' }) }); i.value = s[key] || ''; inputs[key] = i; return el('label', {}, label, i, o.hint ? el('span', { class: 'hint', text: o.hint }) : null); };
   const asset = (key, label, hint) => {
     const prev = el('span', { class: 'hint', text: s[key] ? 'Current: ' + s[key] : 'Nothing set.' }); const f = el('input', { type: 'file', accept: key === 'heroMedia' ? '.jpg,.jpeg,.png,.webp,.mp4,.webm,.mov' : '.jpg,.jpeg,.png,.webp' });
@@ -210,6 +214,8 @@ async function viewSite(root) {
     el('div', { class: 'panel' }, el('h2', { text: 'Clubs and festivals section' }), field('clubIntro', 'Introduction', { area: true, rows: 3 })),
     el('div', { class: 'panel' }, el('h2', { text: 'Contact details' }), el('div', { class: 'grid2' }, field('email', 'Public email', { type: 'email' }), field('phone', 'Public phone', { type: 'tel' })), field('whatsapp', 'WhatsApp number', { ph: '40712345678', hint: 'Digits with country code, no plus. The WhatsApp button appears only when this is set.' })),
     el('div', { class: 'panel' }, el('h2', { text: 'Social links' }), el('div', { class: 'grid2' }, field('instagram', 'Instagram', { type: 'url' }), field('tiktok', 'TikTok', { type: 'url' }), field('youtube', 'YouTube', { type: 'url' }), field('soundcloud', 'SoundCloud', { type: 'url' }), field('spotify', 'Spotify', { type: 'url' }))),
+    el('div', { class: 'panel' }, el('h2', { text: 'Emails to customers' }), el('p', { class: 'hint', text: 'Customers get an automatic email when they send a request and when you accept, reject or cancel it. The emails are sent from the address set as MAIL_FROM in Vercel, and replies go to your public email. You also get an email for every new request at your public email.' }),
+      mailState, el('div', {}, el('button', { class: 'btn', onclick: async () => { const r = await run(() => api('POST', '/api/admin/test-email', {})); if (r) toast('Test email sent to ' + r.to + '.'); } }, 'Send test email to me'))),
     el('div', { class: 'panel' }, el('h2', { text: 'Booking notifications' }), field('notifyWebhook', 'Webhook URL', { type: 'url', hint: 'A Discord or Slack webhook. Every new request is posted there instantly. Telegram can be set on the server.' }),
       el('div', {}, el('button', { class: 'btn', onclick: async () => { const body = { notifyWebhook: inputs.notifyWebhook.value }; await run(() => api('PUT', '/api/admin/settings', body)); await run(() => api('POST', '/api/admin/test-notify', {}), 'Test message sent.'); } }, 'Save and send test'))),
     el('div', {}, save));
