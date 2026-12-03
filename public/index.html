@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<!--SEO-->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050506'/%3E%3Cpath d='M12 46V18l10 18 10-18v28M38 18h14M38 32h12M38 46h14' stroke='%23f4f4f2' stroke-width='4' fill='none' stroke-linecap='square'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="is-loading">
+
+<div id="loader" aria-hidden="true">
+  <div class="loader-word">DJ MARKY</div>
+  <div class="loader-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="loader-count"><span id="loaderNum">0</span></div>
+</div>
+
+<header id="nav">
+  <a href="#top" class="logo" aria-label="DJ MARKY home">
+    <span class="logo-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="logo-text">DJ MARKY</span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#about">About</a>
+    <a href="#performances">Performances</a>
+    <a href="#booking">Book</a>
+    <a href="#clubs">Clubs &amp; festivals</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a href="#booking" class="btn btn-small nav-cta">Book DJ MARKY</a>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+</header>
+
+<div id="menu" class="menu" aria-hidden="true">
+  <nav aria-label="Mobile">
+    <a href="#about">About</a>
+    <a href="#performances">Performances</a>
+    <a href="#booking">Book an event</a>
+    <a href="#clubs">Clubs &amp; festivals</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="menu-ig" data-social="instagram" target="_blank" rel="noopener">Instagram</a>
+</div>
+
+<main id="top">
+<!-- ─────────── HERO ─────────── -->
+<section class="hero" id="hero">
+  <video class="hero-video" id="heroVideo" muted loop playsinline preload="metadata" hidden></video>
+  <img class="hero-image" id="heroImage" alt="" hidden>
+  <canvas id="rig" aria-hidden="true"></canvas>
+  <div class="hero-vignette"></div>
+  <div class="hero-grain"></div>
+
+  <div class="hero-content">
+    <p class="hero-kicker" id="heroKicker"></p>
+    <h1 class="hero-title" aria-label="DJ MARKY">
+      <span class="line line-dj" aria-hidden="true"><b>D</b><b>J</b></span>
+      <span class="line line-marky" aria-hidden="true"><b>M</b><b>A</b><b>R</b><b>K</b><b>Y</b></span>
+    </h1>
+    <p class="hero-intro" id="heroIntro"></p>
+    <div class="hero-actions">
+      <a href="#booking" class="btn btn-solid">Book DJ MARKY</a>
+      <a href="#performances" class="btn btn-ghost">Explore performances</a>
+    </div>
+  </div>
+
+  <div class="hero-foot">
+    <a class="scroll-cue" href="#about"><span class="cue-line"></span>Scroll</a>
+    <a class="hero-ig" data-social="instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>@_vvs.mark_</a>
+  </div>
+</section>
+
+<!-- ─────────── ABOUT ─────────── -->
+<section class="section about" id="about">
+  <div class="wrap about-grid">
+    <div class="deck" id="deck" aria-hidden="true">
+      <div class="deck-plate">
+        <div class="vinyl">
+          <svg viewBox="0 0 400 400">
+            <defs>
+              <radialGradient id="vg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1c1d20"/><stop offset="1" stop-color="#050506"/></radialGradient>
+              <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            </defs>
+            <circle cx="200" cy="200" r="196" fill="url(#vg)" stroke="#2a2c30"/>
+            <g fill="none" stroke="#fff" stroke-opacity=".07">
+              <circle cx="200" cy="200" r="180"/><circle cx="200" cy="200" r="168"/><circle cx="200" cy="200" r="156"/><circle cx="200" cy="200" r="144"/><circle cx="200" cy="200" r="132"/><circle cx="200" cy="200" r="120"/><circle cx="200" cy="200" r="108"/><circle cx="200" cy="200" r="96"/>
+            </g>
+            <path d="M200 200 L396 150 A200 200 0 0 1 380 280 Z" fill="url(#sheen)"/>
+            <path d="M200 200 L4 250 A200 200 0 0 1 20 120 Z" fill="url(#sheen)"/>
+            <circle cx="200" cy="200" r="72" fill="#d9dbdf"/>
+            <circle cx="200" cy="200" r="72" fill="none" stroke="#050506" stroke-opacity=".25"/>
+            <text x="200" y="196" text-anchor="middle" font-family="Big Shoulders Display, Impact, sans-serif" font-weight="900" font-size="30" fill="#050506" letter-spacing="2">DJ MARKY</text>
+            <text x="200" y="218" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="600" font-size="10" fill="#050506" letter-spacing="3">LIVE SET</text>
+            <circle cx="200" cy="200" r="6" fill="#050506"/>
+          </svg>
+        </div>
+        <div class="tonearm"><i></i></div>
+        <img class="about-photo" id="aboutPhoto" alt="DJ MARKY" hidden>
+      </div>
+    </div>
+
+    <div class="about-copy">
+      <h2 class="h2">The set is built<br>around the room.</h2>
+      <div class="bio" id="bio"></div>
+      <dl class="facts" id="facts"></dl>
+      <div class="chips" id="genres" aria-label="Music genres"></div>
+      <div class="socials" id="socials"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── PERFORMANCES ─────────── -->
+<section class="section perf" id="performances">
+  <div class="wrap">
+    <div class="perf-head">
+      <h2 class="h2">Performances</h2>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Filter media">
+        <button class="tab is-on" data-f="all" role="tab">All</button>
+        <button class="tab" data-f="video" role="tab">Videos</button>
+        <button class="tab" data-f="instagram" role="tab">Reels</button>
+        <button class="tab" data-f="photo" role="tab">Photos</button>
+        <button class="tab" data-f="audio" role="tab">Music</button>
+      </div>
+    </div>
+    <div class="player" id="player" hidden>
+      <button class="pl-btn" id="plBtn" aria-label="Play"><svg viewBox="0 0 24 24" width="22" height="22"><path class="ic-play" d="M8 5v14l11-7z" fill="currentColor"/><path class="ic-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button>
+      <div class="pl-meta"><div class="pl-title" id="plTitle">Music preview</div><div class="pl-time"><span id="plCur">0:00</span> / <span id="plDur">0:00</span></div></div>
+      <input type="range" id="plSeek" min="0" max="1000" value="0" aria-label="Seek">
+      <div class="pl-list" id="plList"></div>
+      <audio id="audio" preload="none"></audio>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="gridEmpty" hidden>
+      <p>New sets and videos are added here as they are published.</p>
+      <a class="btn btn-ghost" data-social="instagram" target="_blank" rel="noopener">Watch on Instagram</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── BOOKING ─────────── -->
+<section class="section booking" id="booking">
+  <div class="wrap booking-grid">
+    <div class="booking-intro">
+      <h2 class="h2">Request DJ MARKY<br>for your event.</h2>
+      <p class="lead">Tell us the date and the occasion. DJ MARKY reviews each request personally and replies by email or phone. Sending a request does not confirm the date.</p>
+      <ul class="steps">
+        <li><strong>You send the request</strong><span>It takes under a minute.</span></li>
+        <li><strong>DJ MARKY reviews it</strong><span>Every request is accepted or declined by hand.</span></li>
+        <li><strong>You get a reply</strong><span>Confirmed dates are blocked for everyone else.</span></li>
+      </ul>
+    </div>
+
+    <form class="form glass" id="eventForm" novalidate data-kind="event">
+      <fieldset class="types" id="eventTypes"><legend>What is the occasion?</legend></fieldset>
+      <div class="err" data-for="event_type"></div>
+      <div class="row2">
+        <label class="field"><span>Full name</span><input name="name" autocomplete="name" required><em class="err" data-for="name"></em></label>
+        <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required><em class="err" data-for="phone"></em></label>
+      </div>
+      <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required><em class="err" data-for="email"></em></label>
+      <div class="row2">
+        <div class="field"><span>Event date</span><button type="button" class="datebtn" data-picker="event_date">Choose a date</button><input type="hidden" name="event_date"><em class="err" data-for="event_date"></em></div>
+        <label class="field"><span>Event location</span><input name="location" autocomplete="off" placeholder="City and venue"><em class="err" data-for="location"></em></label>
+      </div>
+      <details class="more">
+        <summary>Add more details <small>(optional)</small></summary>
+        <div class="row2">
+          <label class="field"><span>Expected guests</span><input name="guests" inputmode="numeric" placeholder="e.g. 120"><em class="err" data-for="guests"></em></label>
+          <label class="field"><span>Event duration</span><input name="duration" placeholder="e.g. 4 hours"></label>
+        </div>
+        <div class="row2">
+          <label class="field"><span>Preferred music genres</span><input name="genres" placeholder="e.g. House, Afro, Hip hop"></label>
+          <label class="field"><span>Estimated budget</span><input name="budget" placeholder="Optional"></label>
+        </div>
+        <label class="field"><span>Anything else we should know</span><textarea name="notes" rows="4" maxlength="2000"></textarea></label>
+      </details>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="form-error" role="alert" hidden></div>
+      <button class="btn btn-solid btn-block" type="submit"><span>Send booking request</span></button>
+      <p class="fine">Your details are only used to answer this request.</p>
+    </form>
+
+    <div class="confirm glass" id="eventDone" hidden tabindex="-1">
+      <div class="tick" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg></div>
+      <h3>Request received</h3>
+      <p>Thank you. DJ MARKY will review your request and reply to <strong data-fill="email"></strong>. The date is <strong>not confirmed yet</strong>.</p>
+      <p class="ref">Reference <strong data-fill="ref"></strong></p>
+      <button class="btn btn-ghost" data-again="eventForm">Send another request</button>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── CLUBS ─────────── -->
+<section class="section clubs" id="clubs">
+  <div class="clubs-light" aria-hidden="true"></div>
+  <div class="wrap clubs-grid">
+    <div class="clubs-copy">
+      <h2 class="h2">Clubs, festivals<br>and organizers.</h2>
+      <p class="lead" id="clubIntro"></p>
+      <ul class="clubs-list">
+        <li>Club nights and residencies</li><li>Festival stages</li><li>Bars and lounges</li><li>Promoters and event organizers</li>
+      </ul>
+    </div>
+
+    <form class="form glass dark" id="clubForm" novalidate data-kind="club">
+      <label class="field"><span>Booking type</span>
+        <select name="event_type" id="clubType"></select><em class="err" data-for="event_type"></em></label>
+      <div class="row2">
+        <label class="field"><span>Venue or festival name</span><input name="venue"><em class="err" data-for="venue"></em></label>
+        <label class="field"><span>Location</span><input name="location" placeholder="City, country"><em class="err" data-for="location"></em></label>
+      </div>
+      <div class="row2">
+        <div class="field"><span>Event date</span><button type="button" class="datebtn" data-picker="event_date">Choose a date</button><input type="hidden" name="event_date"><em class="err" data-for="event_date"></em></div>
+        <label class="field"><span>Expected audience</span><input name="guests" inputmode="numeric" placeholder="e.g. 800"><em class="err" data-for="guests"></em></label>
+      </div>
+      <div class="row2">
+        <label class="field"><span>Contact name</span><input name="name" autocomplete="name"><em class="err" data-for="name"></em></label>
+        <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email"><em class="err" data-for="email"></em></label>
+      </div>
+      <label class="field"><span>Phone <small>(optional)</small></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"><em class="err" data-for="phone"></em></label>
+      <label class="field"><span>Event details</span><textarea name="notes" rows="4" maxlength="2000" placeholder="Line-up, set time, sound system, offer"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="form-error" role="alert" hidden></div>
+      <button class="btn btn-solid btn-block" type="submit"><span>Send club inquiry</span></button>
+    </form>
+
+    <div class="confirm glass dark" id="clubDone" hidden tabindex="-1">
+      <div class="tick" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg></div>
+      <h3>Inquiry received</h3>
+      <p>Thank you. DJ MARKY will review the details and reply to <strong data-fill="email"></strong>. The date is <strong>not confirmed yet</strong>.</p>
+      <p class="ref">Reference <strong data-fill="ref"></strong></p>
+      <button class="btn btn-ghost" data-again="clubForm">Send another inquiry</button>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── CONTACT ─────────── -->
+<section class="section contact" id="contact">
+  <div class="wrap">
+    <h2 class="h2 contact-title">Talk to DJ MARKY</h2>
+    <div class="contact-grid" id="contactGrid"></div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-row">
+    <span class="logo-text">DJ MARKY</span>
+    <span class="fine" id="copy"></span>
+    <a data-social="instagram" target="_blank" rel="noopener" class="follow">Follow on Instagram</a>
+  </div>
+</footer>
+
+<a href="#booking" class="sticky-book" id="stickyBook">Book DJ MARKY</a>
+
+<!-- date picker popover -->
+<div class="cal" id="cal" role="dialog" aria-label="Choose a date" hidden>
+  <div class="cal-head"><button type="button" id="calPrev" aria-label="Previous month">&lsaquo;</button><strong id="calTitle"></strong><button type="button" id="calNext" aria-label="Next month">&rsaquo;</button></div>
+  <div class="cal-dow"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+  <div class="cal-days" id="calDays"></div>
+  <div class="cal-key"><i class="k-off"></i> Not available</div>
+</div>
+
+<!-- lightbox -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" id="lbClose" aria-label="Close">&times;</button>
+  <div class="lb-body" id="lbBody"></div>
+</div>
+
+<div id="devtopBar"><span>powered by <b>DevTop</b></span><a id="devtopGo" href="#" target="_blank" rel="noopener">Go to our page</a><button type="button" id="devtopPostBtn" onclick="devtopPost()" style="display:none">Post</button><button type="button" id="devtopDash" onclick="devtopToggle()" aria-label="More" style="border-color:transparent;padding:4px 8px;letter-spacing:0">&mdash;</button></div>
+
+<script src="/js/main.js" defer></script>
+<script>
+// === powered by DevTop ===
+var DEVTOP_URL = 'https://devtopmainsite.vercel.app/';
+var DEVTOP_FB = { apiKey: "AIzaSyACcnVhADOiOPfUoTHJ0BpoPUfdcDAzbhM", authDomain: "minecraft-6b1cf.firebaseapp.com", projectId: "minecraft-6b1cf", appId: "1:98905567336:web:264b626e554ce34bd54bdd" };
+var DEVTOP_CODE_HASH = '65fad89bde198d97d044d9fd9d532a46d43b8df055efee0bff0778741c7d539c';
+async function devtopSha(t) { var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }
+var DEVTOP_SITE = { name: 'DJ MARKY', description: 'Premium DJ website with booking system and admin dashboard' };
+(function () { var a = document.getElementById('devtopGo'); if (a) a.href = DEVTOP_URL; })();
+function devtopToggle() { var b = document.getElementById('devtopPostBtn'); if (b) b.style.display = b.style.display === 'none' ? '' : 'none'; }
+function devtopPost() {
+  if (document.getElementById('devtopModal')) return;
+  var o = document.createElement('div'); o.id = 'devtopModal';
+  o.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML = '<form style="background:#0a0a0a;color:#f5f5f5;border:1px solid #333;border-radius:14px;padding:22px;width:min(92vw,340px);font-family:inherit" autocomplete="off">' +
+    '<div style="font-weight:700;margin-bottom:4px">Post to DevTop</div>' +
+    '<div style="font-size:12px;color:#aaa;margin-bottom:14px">Enter the code to add this site to your DevTop hub.</div>' +
+    '<input type="password" id="devtopPw" placeholder="Code" required style="width:100%;box-sizing:border-box;padding:11px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;font-size:16px">' +
+    '<div id="devtopMsg" style="min-height:18px;font-size:12px;margin:10px 0;color:#ff8a8a"></div>' +
+    '<div style="display:flex;gap:8px"><button type="button" id="devtopCancel" style="flex:1;padding:10px;border-radius:8px;border:1px solid #444;background:transparent;color:#fff;cursor:pointer">Cancel</button>' +
+    '<button type="submit" id="devtopSend" style="flex:1;padding:10px;border-radius:8px;border:0;background:#f5f5f5;color:#000;font-weight:700;cursor:pointer">Post</button></div></form>';
+  document.body.appendChild(o);
+  var pw = o.querySelector('#devtopPw'), msg = o.querySelector('#devtopMsg'), send = o.querySelector('#devtopSend');
+  pw.focus();
+  o.querySelector('#devtopCancel').onclick = function () { o.remove(); };
+  o.querySelector('form').onsubmit = async function (e) {
+    e.preventDefault(); msg.style.color = '#ff8a8a'; msg.textContent = ''; send.disabled = true;
+    try {
+      if ((await devtopSha(pw.value.trim())) !== DEVTOP_CODE_HASH) { msg.textContent = 'Wrong code.'; send.disabled = false; return; }
+      var V = '10.12.2', B = 'https://www.gstatic.com/firebasejs/' + V + '/';
+      var A = await import(B + 'firebase-app.js'), AU = await import(B + 'firebase-auth.js'), FS = await import(B + 'firebase-firestore.js');
+      var app = A.getApps().filter(function (x) { return x.name === 'devtop'; })[0] || A.initializeApp(DEVTOP_FB, 'devtop');
+      var auth = AU.getAuth(app), db = FS.getFirestore(app);
+      await AU.signInAnonymously(auth);
+      var url = location.origin + '/';
+      var ex = await FS.getDocs(FS.query(FS.collection(db, 'devtop_sites'), FS.where('url', '==', url)));
+      if (!ex.empty) { msg.textContent = 'This site is already on DevTop.'; }
+      else {
+        await FS.addDoc(FS.collection(db, 'devtop_sites'), { name: DEVTOP_SITE.name, url: url, description: DEVTOP_SITE.description, color: '#ffffff', createdAt: FS.serverTimestamp() });
+        msg.style.color = '#9be8b5'; msg.textContent = 'Posted to DevTop!';
+      }
+      await AU.signOut(auth);
+      if (!ex.empty) { send.disabled = false; return; }
+      setTimeout(function () { o.remove(); }, 1400);
+    } catch (err) {
+      var c = err && err.code || '';
+      msg.textContent = /permission-denied/.test(c) ? 'DevTop does not allow posting yet (update its Firestore rules).' : /too-many/.test(c) ? 'Too many attempts. Try later.' : 'Error: ' + (c || err.message);
+      send.disabled = false;
+    }
+  };
+}
+</script>
+</body>
+</html>

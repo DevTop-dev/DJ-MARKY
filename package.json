@@ -1,0 +1,9 @@
+{
+  "name": "dj-marky-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Official website, booking system and admin dashboard for DJ MARKY",
+  "main": "server.js",
+  "scripts": { "start": "node --disable-warning=ExperimentalWarning server.js" },
+  "engines": { "node": ">=22.5" }
+}

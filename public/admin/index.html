@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#050506">
+<title>DJ MARKY – Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="login-card" autocomplete="on">
+    <div class="brand">DJ MARKY</div>
+    <p class="muted">Dashboard login</p>
+    <label>Username<input name="username" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <div class="msg err" id="loginErr" hidden></div>
+    <button class="btn primary" type="submit">Log in</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <aside class="side">
+    <div class="brand">DJ MARKY</div>
+    <nav id="tabs">
+      <button data-tab="bookings" class="on">Bookings <span class="badge" id="pendBadge" hidden>0</span></button>
+      <button data-tab="calendar">Calendar</button>
+      <button data-tab="media">Media</button>
+      <button data-tab="site">Website</button>
+      <button data-tab="security">Security</button>
+    </nav>
+    <div class="side-foot"><a href="/" target="_blank" rel="noopener">View website</a><button id="logout" class="link">Log out</button></div>
+  </aside>
+  <main class="main">
+    <div id="toast" class="toast" hidden></div>
+    <section id="tab-bookings" class="tab"></section>
+    <section id="tab-calendar" class="tab" hidden></section>
+    <section id="tab-media" class="tab" hidden></section>
+    <section id="tab-site" class="tab" hidden></section>
+    <section id="tab-security" class="tab" hidden></section>
+  </main>
+</div>
+<div id="drawer" class="drawer" hidden><div class="drawer-bg" id="drawerBg"></div><div class="drawer-panel" id="drawerPanel"></div></div>
+<script src="/admin/admin.js"></script>
+</body>
+</html>
