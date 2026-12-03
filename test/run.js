@@ -19,6 +19,9 @@ globalThis.fetch = async (url, opt) => {
   return realFetch(url, opt);
 };
 process.env.BREVO_API_KEY = ' "test-key" '; process.env.MAIL_FROM = 'marky@example.com';
+const GOOGLE_MAILS = [];
+const fetch1 = globalThis.fetch;
+globalThis.fetch = async (url, opt) => { if (String(url).startsWith('https://script.google.com/')) { const b = JSON.parse(opt.body); if (b.secret !== 'gsecret') return new Response('{"ok":false,"error":"bad secret"}', { status: 200 }); GOOGLE_MAILS.push(b); return new Response('{"ok":true}', { status: 200 }); } return fetch1(url, opt); };
 
 /* ── fake Firestore ── */
 function fakeFirestore() {
@@ -191,6 +194,11 @@ async function suite(label, store) {
   r = await book({ email: 'mail3@example.com', name: 'Eli Pop', event_date: day(70) }); ok(r.status === 409, 'customers cannot book a day the admin blocked');
   app._resetLimits(); r = await j('DELETE', '/api/admin/blocked/' + day(70), null, H); r = await book({ email: 'mail3@example.com', name: 'Eli Pop', event_date: day(70) }); ok(r.status === 201, 'unblocked day can be booked again');
 
+  // Google Apps Script provider wins when configured
+  process.env.GOOGLE_MAIL_URL = 'https://script.google.com/macros/s/AKtest/exec'; process.env.GOOGLE_MAIL_SECRET = ' gsecret '; MAILS.length = 0; GOOGLE_MAILS.length = 0; app._resetLimits();
+  r = await book({ email: 'g1@example.com', name: 'Gina Pop', event_date: day(80) }); ok(r.status === 201 && GOOGLE_MAILS.some(m => m.to === 'g1@example.com' && m.replyTo === 'djmarky@example.com' && m.html.includes('not confirmed')) && MAILS.length === 0, 'emails go through the Google script when configured');
+  process.env.GOOGLE_MAIL_SECRET = 'wrong'; r = await j('POST', '/api/admin/test-email', {}, H); ok(r.status === 502, 'bad Google secret reported');
+  delete process.env.GOOGLE_MAIL_URL; delete process.env.GOOGLE_MAIL_SECRET;
   // password change invalidates old sessions
   r = await j('POST', '/api/admin/password', { current: 'nope', next: 'AnotherPass-98765' }, H); ok(r.status === 400, 'wrong current password');
   r = await j('POST', '/api/admin/password', { current: 'TestPass12345', next: 'AnotherPass-98765' }, H); const pw = await r.json(); ok(r.status === 200 && pw.csrf, 'password changed');

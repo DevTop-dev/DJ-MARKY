@@ -65,4 +65,4 @@ Without `ADMIN_PASSWORD` a random password is printed once on first start. Set `
 - The About section (title, biography, photo) is edited in Dashboard, Website.
 
 ## Emails
-Set `BREVO_API_KEY` (or `RESEND_API_KEY`) and `MAIL_FROM` (a sender address verified at the provider). Customers then get an email when they send a request and when it is accepted, rejected or cancelled; the owner gets one per new request at the public email. Without these variables the site works as before and no emails are sent.
+Easiest: deploy google-apps-script/Code.gs as a web app and set `GOOGLE_MAIL_URL` and `GOOGLE_MAIL_SECRET` (sends from your Gmail). Otherwise set `BREVO_API_KEY` (or `RESEND_API_KEY`) and `MAIL_FROM` (a sender address verified at the provider). Customers then get an email when they send a request and when it is accepted, rejected or cancelled; the owner gets one per new request at the public email. Without these variables the site works as before and no emails are sent.
