@@ -133,7 +133,7 @@ async function suite(label, store) {
   r = await j('PUT', '/api/admin/settings', { email: 'book@example.com', genres: 'House, Afro', aboutPhoto: asset.url }, H); ok(r.status === 200, 'settings saved');
   r = await j('GET', '/api/site'); const ss = (await r.json()).settings; ok(ss.email === 'book@example.com' && ss.genres === 'House, Afro' && !('notifyWebhook' in ss), 'public settings correct and webhook hidden');
   r = await fetch(S + '/api/index?__p=site'); ok(r.status === 200 && (await r.json()).settings, 'vercel-style rewrite for /api');
-  r = await fetch(S + '/api/index?__p=__home'); const html = await r.text(); ok(r.status === 200 && html.includes('<title>DJ MARKY') && html.includes('application/ld+json') && html.includes(asset.url.slice(0, 10)), 'home page with SEO injected');
+  r = await fetch(S + '/api/index?__p=__home'); const html = await r.text(); ok(r.status === 200 && html.includes('<title>DJ MARKY') && html.includes('application/ld+json') && html.includes('/og-image.jpg'), 'home page with SEO injected');
   r = await fetch(S + '/api/index?__p=__robots'); ok(/Disallow: \/admin/.test(await r.text()), 'robots via rewrite');
   r = await fetch(S + '/api/index?__p=blob/' + asset.url.split('/').pop()); ok(r.status === 200, 'blob via rewrite');
 
@@ -142,6 +142,7 @@ async function suite(label, store) {
     r = await fetch(S + '/api/index?__p=' + p); const h = await r.text();
     ok(r.status === 200 && h.includes(needle) && !h.includes(absent) && h.includes('id="nav"') && !h.includes('href="/admin"') && !h.includes('<!--NAV-->') && !h.includes('<!--FOOT-->'), 'page ' + p);
   }
+  r = await fetch(S + '/api/index?__p=__home'); const hh = await r.text(); ok(hh.includes('property="og:image" content="') && hh.includes('/og-image.jpg') && hh.includes('twitter:image'), 'share preview image set');
   r = await fetch(S + '/book'); ok(r.status === 200 && (await r.text()).includes('<title>Book DJ MARKY'), '/book path');
   r = await fetch(S + '/clubs'); ok(r.status === 200, '/clubs path');
   r = await fetch(S + '/sitemap.xml'); const sm = await r.text(); ok(sm.includes('/book') && sm.includes('/clubs'), 'sitemap lists pages');
