@@ -5,7 +5,7 @@ const SECRET = 'CHANGE-THIS-TO-A-LONG-RANDOM-TEXT'; // the same text goes into V
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
-    if (d.secret !== SECRET) return out({ ok: false, error: 'bad secret' });
+    if (String(d.secret || '').trim() !== SECRET.trim()) return out({ ok: false, error: 'bad secret' });
     if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(d.to || '')) return out({ ok: false, error: 'bad recipient' });
     const opts = { to: d.to, subject: String(d.subject || '').slice(0, 200), body: d.text || '', htmlBody: d.html || undefined, name: d.name || 'DJ MARKY' };
     if (d.replyTo) opts.replyTo = d.replyTo;
